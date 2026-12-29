@@ -10,6 +10,19 @@ import runtime
 from offers import zero_rate
 
 
+def model_choice(language):
+    """Вернуть один вопрос. Порядок подписей совпадает с порядком действий."""
+    if language.partition("-")[0] == "ru":
+        title = "Как вы хотите продолжить работу в JEBIGA?"
+        labels = {"continue": "Продолжить с текущим набором моделей",
+                  "connect": "Подключить и проверить другие модели"}
+    else:
+        title = "How would you like to proceed in JEBIGA?"
+        labels = {"continue": "Continue with the current set of models",
+                  "connect": "Connect and check other models"}
+    return {"options": list(labels), "question": {"title": title, "options": list(labels.values())}}
+
+
 def local_models(root, repo):
     """Проверить описание через штатный адаптер. Ограничить время ожидания всего списка."""
     models = {}
@@ -76,13 +89,13 @@ def connected(root, catalog, profiles):
                 **{key: [dict(provider=p, model=m) for p, m in sorted(items)] for key, items in groups.items()})
 
 
-def overview(root, repo, *, full=False):
+def overview(root, repo, *, full=False, language="en"):
     catalog = connections.providers()
     host = connections.environment(catalog)["host"]
     ollama, status = local_models(root, repo)
     complete = status in ("listed", "empty", "filtered")
     result = dict(host=host, local=sorted(ollama), local_complete=complete, zero_rate=[], other=[], unverified=[],
-                  generation_tested=False, options=["continue", "connect"])
+                  generation_tested=False, **model_choice(language))
     try:
         profiles = list(runtime.profiles(root))
         result.update(connected(root, catalog, profiles))

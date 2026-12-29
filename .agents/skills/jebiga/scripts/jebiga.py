@@ -26,7 +26,7 @@ SKILL = Path(__file__).resolve().parents[1]
 PROJECT = SKILL.parents[2]
 STATE = PROJECT / ".jebiga"
 TASK = re.compile(r"JEBIGA-[0-9]{3,}")
-CORE_VERSION = "0.29.0"
+CORE_VERSION = "0.29.1"
 PACKS = {"roles": ("jebiga-roles/1", "catalogs", ROLE),
          "expertise": ("jebiga-expertise/1", "expertise-catalogs", TOPIC)}
 EXTENSIONS = {"roles": ".agent", "expertise": ".expertise"}
@@ -855,7 +855,7 @@ def main():
                                  any(TASK.fullmatch(p.name) for p in check_path(STATE / "tasks").glob("JEBIGA-*"))):
             info = {"language": tag, "show": False}
         else:
-            info = {"language": tag, "show": True, **welcome.overview(STATE, repo, full=args.full)}
+            info = {"language": tag, "show": True, **welcome.overview(STATE, repo, full=args.full, language=tag)}
         return print(json.dumps(info, ensure_ascii=False))
     if args.command == "runtime" and args.action == "discover":
         info = runtime.discover(STATE, source(read_only=True), args)
