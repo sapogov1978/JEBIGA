@@ -30,7 +30,7 @@ def entry(source, raw, at):
         rows = raw
     else:
         providers = raw if source == "litellm" else {source: raw}
-        fields = ("provider", "model", "context", "output", "modes", "tools", "expires", "tariff")
+        fields = ("provider", "model", "context", "output", "modes", "tools", "expires", "tariff", "free_tier")
         rows = [{k: item[k] for k in fields if item.get(k) is not None}
                 for models in providers.values() for item in models.values()]
     if not rows:

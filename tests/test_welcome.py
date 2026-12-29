@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = Path(".agents/skills/jebiga")
 with patch.object(sys, "path", [str(ROOT / SKILL / "scripts"), *sys.path]):
     import connections
+    import local_catalog
     import model_catalog as catalog
     import resources
     import runtime
@@ -34,6 +35,9 @@ class WelcomeTests(unittest.TestCase):
         self.state = self.project / ".jebiga"
         self.enterContext(patch.dict(os.environ, {"OPENROUTER_API_KEY": TOKEN, "CODEX_THREAD_ID": "sample"}))
         self.local = self.enterContext(patch.object(connections, "local_models", return_value=None))
+        self.ollama = self.enterContext(patch.object(local_catalog, "probe", return_value=("refused", [])))
+        self.enterContext(patch.object(local_catalog, "scan", return_value=[]))
+        self.enterContext(patch.object(local_catalog, "files", return_value=[]))
         self.read = self.enterContext(patch.object(catalog, "read", side_effect=AssertionError))
         self.enterContext(patch.object(catalog, "public", side_effect=AssertionError))
 
@@ -73,7 +77,7 @@ class WelcomeTests(unittest.TestCase):
         self.assertFalse(cli("runtime", "welcome")["show"])
 
     def test_local_metadata_only_and_no_key_lookup(self):
-        self.local.return_value = ["sample", "unreachable", "sample"]
+        self.ollama.return_value = ("listed", ["sample", "unreachable", "sample"])
         def describe(source, request, timeout):
             self.assertEqual(request["action"], "describe")
             self.assertLessEqual(timeout, 5)

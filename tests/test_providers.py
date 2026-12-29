@@ -58,7 +58,7 @@ class ProviderTests(unittest.TestCase):
         self.assertNotIn("private-thread", found)
         info = json.loads(found)
         self.assertEqual(info["environment"]["host"], "codex")
-        self.assertEqual(set(info["providers"]), CLOUD | {"ollama", "codex"})
+        self.assertEqual(set(info["providers"]), CLOUD | {"ollama", "codex", "loopback"})
         for name, row in info["providers"].items():
             self.assertEqual(row["adapter"], "ready")
             self.assertEqual(row["api_key_required"], name in CLOUD)
@@ -72,7 +72,7 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(found["environment"]["host"], "unknown")
         self.assertEqual(list(found["providers"]), ["grok"])
         self.cli_call("runtime", "discover", "--provider", "absent", error=True)
-        with patch("connections.HTTPConnection") as server, patch("connections.subprocess.run") as runner:
+        with patch("local_catalog.HTTPConnection") as server, patch("connections.subprocess.run") as runner:
             self.assertNotIn("local_models", connections.discover(ROOT, "ollama", False)["providers"]["ollama"])
             server.assert_not_called()
             response = server.return_value.getresponse.return_value

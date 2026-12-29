@@ -64,5 +64,9 @@
     "auth": "api_key",
     "env": "OPENROUTER_API_KEY",
     "sha256": "6b3f48b13113d99ee7026c0d60bfd3f7934d538b76eccbc7d261eba1a427c27d"
+  },
+  "loopback": {
+    "auth": "loopback",
+    "sha256": "e4a63a6d762c2b230eb94e37253bd55ffcf512ec618f297e2956612da01ea768"
   }
 }

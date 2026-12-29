@@ -1,7 +1,6 @@
 """Поиск сред без выполнения адаптеров. Доступ к ключу по ссылке из профиля."""
 
 from hashlib import sha256
-from http.client import HTTPConnection, HTTPException
 import json
 import os
 from pathlib import Path
@@ -11,6 +10,7 @@ import subprocess
 import sys
 
 import adapter_catalog
+import local_catalog
 from teams import NAME, checked
 
 
@@ -108,6 +108,16 @@ def validate_options(entry, options):
     raise ValueError("Укажите ссылку на ключ этого поставщика в виде env:ИМЯ_API_KEY или keychain:имя.")
 
 
+def port_options(name, port):
+    if name == "loopback":
+        if not local_catalog.valid_port(port):
+            raise ValueError("Укажите порт совместимого сервера от 1024 до 65535.")
+        return {"port": port}
+    if port is not None:
+        raise ValueError("Порт можно указать только для совместимого сервера.")
+    return {}
+
+
 def validate(config, root):
     catalog = providers()
     if "project_adapter" in config:
@@ -120,6 +130,11 @@ def validate(config, root):
             raise ValueError("Проверьте версию адаптера и доступ к ключу. Обновите профиль через runtime add с --replace.")
     else:
         entry = catalog.get(config["adapter"], {})
+    port_options(config["adapter"], config.get("port"))
+    if config["adapter"] == "loopback" and (config["sha256"] != entry["sha256"]
+            or config["delivery"] != "external" or not config["allow_external"]
+            or config["engine"] != f'127.0.0.1:{config["port"]}'):
+        raise ValueError("Проверьте адрес сервера и разрешение на передачу данных.")
     if entry.get("env"):
         if config["sha256"] != entry["sha256"]:
             raise ValueError("Облачный адаптер не соответствует каталогу. Проверьте его версию.")
@@ -174,19 +189,8 @@ def environment(catalog):
 
 
 def local_models():
-    server = HTTPConnection("127.0.0.1", 11434, timeout=2)
-    try:
-        server.request("GET", "/api/tags")
-        response = server.getresponse()
-        if response.status == 200:
-            models = json.loads(response.read(1_048_576))["models"]
-            return [m["name"] for m in models if not m.get("remote_model") and not m.get("remote_host")
-                    and isinstance(m.get("name"), str) and "cloud" not in m["name"].lower()]
-    except (HTTPException, OSError, ValueError, KeyError, TypeError, AttributeError):
-        pass
-    finally:
-        server.close()
-    return None
+    status, names = local_catalog.probe(11434, ollama=True)
+    return names if status in ("listed", "empty", "filtered") else None
 
 
 def discover(repo, provider, probe_local, root=None):
@@ -222,7 +226,10 @@ def discover(repo, provider, probe_local, root=None):
             option["regions"] = entry["regions"]
         if entry.get("cli"):
             option["cli_installed"] = bool(shutil.which(entry["cli"]))
-        if probe_local and entry["auth"] == "local":
+        if probe_local and name == "ollama":
             option["local_models"] = local_models()
+        if probe_local and name == "loopback":
+            option["servers"] = local_catalog.scan()
+            option["files"] = local_catalog.files()
         options[name] = option
     return dict(environment=environment(catalog), providers=options, invalid_adapters=invalid)

@@ -18,23 +18,29 @@ from teams import checked
 import vault
 
 FILE = "resources.json"
-ACTIONS = ("setup", "connect", "refresh", "resources", "knowledge")
+ACTIONS = ("setup", "connect", "refresh", "resources", "knowledge", "offers")
 ERRORS = (OSError, HTTPException, ValueError, KeyError, TypeError, IndexError, AttributeError, ArithmeticError)
 
 
 def commands(actions):
     model_knowledge.commands(actions)
+    prices = actions.add_parser("offers", help="Показать публичные тарифы без ключей и проверки учётных записей")
+    prices.add_argument("--refresh", action="store_true", help="Получить открытые цены из сети")
+    prices.add_argument("--full", action="store_true", help="Показать все предложения")
+    prices.add_argument("--provider")
     add = actions.add_parser("connect", help="Проверить и добавить одно подключение без запуска моделей")
     add.add_argument("provider", choices=sorted(connections.providers()))
     add.add_argument("--allow-external", action="store_true")
     add.add_argument("--new-key", action="store_true", help="Открыть локальное окно для нового ключа")
     add.add_argument("--account", default="work")
     add.add_argument("--region")
+    add.add_argument("--port", type=int)
     start = actions.add_parser("setup", help="Настроить реестр и доступ к поставщикам")
     start.add_argument("--provider", action="append", choices=sorted(connections.providers()), default=[])
     start.add_argument("--detected", action="store_true", help="Подключить службы с доступными переменными ключей")
     start.add_argument("--allow-external", action="store_true")
     start.add_argument("--region", choices=sorted(catalog.REGIONS))
+    start.add_argument("--port", type=int)
     start.add_argument("--model", action="append", default=[], help="Фильтр имён моделей, допустима *")
     start.add_argument("--reasoning", action="append", default=[], help="Фильтр режимов, default сохраняет режим поставщика")
     start.add_argument("--hours", type=int, default=24)
@@ -134,6 +140,7 @@ def settings(args, old, repo):
         region = input("Регион ключа Qwen (" + ", ".join(sorted(catalog.REGIONS)) + ") ").strip()
     if "qwen" in chosen and region not in catalog.REGIONS:
         raise ValueError("Для Qwen укажите --region.")
+    local = connections.port_options("loopback" if "loopback" in chosen else None, getattr(args, "port", None))
     access = {}
     for name in sorted(chosen):
         conf = credentials(name, args.account, interactive)
@@ -141,6 +148,8 @@ def settings(args, old, repo):
             continue
         if name == "qwen":
             conf["region"] = region
+        if name == "loopback":
+            conf.update(local)
         access[name] = conf
     cfg = dict(access=access, hours=args.hours, models=args.model, reasoning=args.reasoning, offline=args.offline)
     return cfg, detected
@@ -195,13 +204,13 @@ def configs(repo, root, name, rows, options, cfg):
                 continue
             reason = mode if mode != "default" else None
             if mode not in base or name == "ollama":
-                base[mode] = runtime.describe(source, model, options.get("region"), reason)
+                base[mode] = runtime.describe(source, model, options.get("region"), reason, port=options.get("port"))
             info = dict(base[mode], model=model)
             if name == "gemini":
                 info["engine"] = "generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"
             if info["adapter"] != name or (info["delivery"] == "local") != (name == "ollama"):
                 raise ValueError("Проверьте способ исполнения.")
-            profile = "resource_" + identity([name, model, mode, options.get("region")])[:20]
+            profile = "resource_" + identity([name, model, mode, options.get("region", options.get("port"))])[:20]
             if runtime.path_for(root, profile).exists():
                 raise ValueError("Имя зарезервировано в проекте.")
             config = dict(name=profile, **info, **options, sha256=sha256(source.encode()).hexdigest(),
@@ -238,6 +247,7 @@ def connect(root, repo, args, old):
     if name in settings["access"]:
         raise ValueError("Поставщик уже настроен. Сначала проверьте действующее подключение.")
     options = credentials(name, args.account, False)
+    options.update(connections.port_options(name, getattr(args, "port", None)))
     if args.region:
         options["region"] = args.region
     connections.resolve(repo, name, options.get("credential"), args.region, root)
@@ -273,7 +283,7 @@ def refresh(root, repo, cfg, old, *, adding=None):
                     results.extend(dict(**item, source=source) for item in loaded)
                 elif source == "litellm":
                     public.update(loaded)
-                else:
+                elif source != "gemini_pricing":
                     public[source] = loaded
             except ERRORS:
                 errors[source + ".public"] = "Источник недоступен или изменил формат."
@@ -335,6 +345,10 @@ def summary(data):
 
 
 def manage(root, repo, args):
+    if args.action == "offers":
+        import offers
+        failed = offers.refresh(root) if args.refresh else []
+        return dict(offers.read(root, full=args.full, provider=args.provider), refresh_failed=failed)
     data = load(root)
     if args.action == "connect":
         return connect(root, repo, args, data)

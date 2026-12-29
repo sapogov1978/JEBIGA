@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Joint Environment for Building, Integrating and Governing Agents</strong></p>
 
-<p align="center"><strong>100&nbsp;ролей в каталоге</strong> &nbsp;·&nbsp; <strong>8&nbsp;адаптеров</strong> &nbsp;·&nbsp; <strong>Python&nbsp;3.11+</strong> &nbsp;·&nbsp; <a href="LICENSE">AGPL-3.0-only</a></p>
+<p align="center"><strong>100&nbsp;ролей в каталоге</strong> &nbsp;·&nbsp; <strong>9&nbsp;адаптеров</strong> &nbsp;·&nbsp; <strong>Python&nbsp;3.11+</strong> &nbsp;·&nbsp; <a href="LICENSE">AGPL-3.0-only</a></p>
 
 **JEBIGA — расширяемая платформа для команд ИИ-агентов.** Опишите цель. Менеджер поможет собрать команду и распределить задания. JEBIGA сохранит связи между решениями и документами. Если условия изменятся, вы увидите, что можно выпускать сразу и что придётся пересмотреть.
 
@@ -166,7 +166,7 @@ flowchart TB
 
 [Посмотреть открытые результаты и опыт организации](.agents/skills/jebiga/references/model-knowledge.md) · [Настроить реестр моделей](.agents/skills/jebiga/references/resources.md) · [Что происходит при обновлении](docs/adr/0031-compute-resources.md)
 
-[Когда нужна модель и как её подключить](.agents/skills/jebiga/references/runtime.md) · [Codex CLI, Ollama, Qwen, Grok, DeepSeek, Claude, Gemini и OpenRouter](.agents/skills/jebiga/references/runtime-reference.md#когда-нужен-ключ-api) · [Свой адаптер](.agents/skills/jebiga/references/adapters.md)
+[Когда нужна модель и как её подключить](.agents/skills/jebiga/references/runtime.md) · [Codex CLI, Ollama, совместимые серверы, Qwen, Grok, DeepSeek, Claude, Gemini и OpenRouter](.agents/skills/jebiga/references/runtime-reference.md#когда-нужен-ключ-api) · [Свой адаптер](.agents/skills/jebiga/references/adapters.md)
 
 ## Как скачать
 
@@ -194,7 +194,7 @@ python3 ~/JEBIGA/install.py .
 
 Ответьте, например, «На русском». JEBIGA запомнит [язык проекта](docs/usage.md#язык-заказчика). Команда обсудит работу и подготовит результаты на этом языке. Если вы уже описали задачу, повторять её не придётся.
 
-После выбора языка JEBIGA покажет, где вы уже можете работать и какие дополнительные модели доступны без платы за текстовые запросы. Вы можете продолжить в текущем чате или попросить [подключить и проверить другие модели](docs/usage.md#доступные-модели). Это расширит выбор для агентов и может снизить стоимость работы.
+После выбора языка JEBIGA покажет действующие подключения, модели на устройстве, бесплатные предложения и платные тарифы. Для сравнения цен ключи не нужны. Вы можете продолжить в текущем чате или попросить [подключить и проверить другие модели](docs/usage.md#доступные-модели). Это расширит выбор для агентов и может снизить стоимость работы.
 
 **Команда собирается под задачу.** Основной чат подберёт роли, методики и порядок работы из [каталога компонентов](components/README.md). Для вычитки инструкции может хватить одного редактора. Если нужно разобраться, почему посетители уходят с выставки, чат предложит интервью и проверку фактов. Вы узнаете, каких знаний не хватает и какие назначения требуют вашего решения.
 

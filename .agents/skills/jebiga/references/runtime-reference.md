@@ -36,6 +36,7 @@ python3 "$jebiga" runtime discover --provider grok
 | --- | --- | --- |
 | `codex` | Вход через Codex CLI | Установите Codex CLI и войдите в него. Адаптер использует авторизацию клиента. |
 | `ollama` | Локальный сервер | Для локальной модели ключ облачного API не нужен. |
+| `loopback` | [Совместимый сервер на устройстве](resources.md#поиск-на-устройстве) | Укажите `--port`. Сервер может пересылать запросы. Согласуйте передачу данных. |
 | [`openrouter`](https://openrouter.ai/docs/api_reference/models) | `OPENROUTER_API_KEY` | Единый шлюз. Имя модели содержит префикс разработчика и косую черту. |
 | [`grok`](https://docs.x.ai/developers/rest-api-reference/inference/responses) | `XAI_API_KEY` | Grok, Responses API. Адаптер передаёт `store=false`. |
 | [`qwen`](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope) | `DASHSCOPE_API_KEY` | Alibaba Cloud Model Studio. Укажите регион ключа через `--region singapore`, `--region beijing` или `--region hong_kong`. |

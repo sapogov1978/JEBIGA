@@ -8,8 +8,10 @@ from urllib.parse import quote
 
 import business_benchmarks as business
 import connections
+import local_catalog
 
 ROUTER = "https://openrouter.ai/api/v1/models"
+GEMINI_PRICING = "https://aistudio.google.com/docs/pricing.md"
 LITE = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
 AIDER = "https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml"
 DOMAINS = {**business.DOMAINS, "programming": ("aider",), "finance": ("finbench",), "summarization": ("vectara",)}
@@ -17,7 +19,8 @@ DOMAIN = {name: domain for domain, names in DOMAINS.items() for name in names}
 BENCHMARKS = {**business.SOURCES, "aider": AIDER,
               "vectara": "https://raw.githubusercontent.com/vectara/hallucination-leaderboard/main/README.md",
               "finbench": "https://raw.githubusercontent.com/FinamAILab/Finam-FinBench_public/main/README.md"}
-SOURCES = {"openrouter": ROUTER, "litellm": LITE, **BENCHMARKS}
+PRICES = {"openrouter": ROUTER, "litellm": LITE, "gemini_pricing": GEMINI_PRICING}
+SOURCES = {**PRICES, **BENCHMARKS}
 VENDORS = {"anthropic": "claude", "deepseek": "deepseek", "xai": "grok", "gemini": "gemini",
            "dashscope": "qwen"}
 LISTS = {"deepseek": ("api.deepseek.com", "/models"), "grok": ("api.grok.com", "/v1/models"),
@@ -33,7 +36,7 @@ LIMIT = 16 * 1024 * 1024
 def read(host, path, headers=None):
     conn = HTTPSConnection(host, timeout=15)
     try:
-        conn.request("GET", path, headers={"User-Agent": "JEBIGA/0.27", **(headers or {})})
+        conn.request("GET", path, headers={"User-Agent": "JEBIGA/0.29", **(headers or {})})
         response = conn.getresponse()
         if response.status != 200:
             raise ValueError("Каталог недоступен.")
@@ -88,6 +91,14 @@ def price(data, source):
         return dict(source=source, gap="Нет однозначной ставки для текстового вызова.")
 
 
+def add_model(models, row, source):
+    """При расхождении цен для одного имени исключает тариф из расчётов."""
+    name = row["model"]
+    if name in models and models[name]["tariff"] != row["tariff"]:
+        row["tariff"] = dict(source=source, gap="В каталоге указаны разные цены для одной модели.")
+    models[name] = row
+
+
 def router(data):
     models = {}
     for item in data["data"]:
@@ -98,12 +109,13 @@ def router(data):
             continue
         reasoning = item.get("reasoning") or {}
         params = item.get("supported_parameters") or []
-        models[name] = dict(model=name, provider="openrouter", context=item.get("context_length"),
-                            output=(item.get("top_provider") or {}).get("max_completion_tokens"),
-                            parameters=params, tools="tools" in params, reasoning=reasoning or "reasoning" in params,
-                            modes=sorted(MODES.intersection(reasoning.get("supported_efforts") or [])),
-                            limits=item.get("per_request_limits"), expires=item.get("expiration_date"),
-                            tariff=price(item.get("pricing"), ROUTER))
+        row = dict(model=name, provider="openrouter", context=item.get("context_length"),
+                   output=(item.get("top_provider") or {}).get("max_completion_tokens"),
+                   parameters=params, tools="tools" in params, reasoning=reasoning or "reasoning" in params,
+                   modes=sorted(MODES.intersection(reasoning.get("supported_efforts") or [])),
+                   limits=item.get("per_request_limits"), expires=item.get("expiration_date"),
+                   tariff=price(item.get("pricing"), ROUTER))
+        add_model(models, row, ROUTER)
     return models
 
 
@@ -130,7 +142,7 @@ def direct(data):
         # Публичная цена без региона и окна тарификации не определяет ставку конкретного договора.
         if rec["tariff"] and rec["provider"] in ("deepseek", "qwen"):
             rec["tariff"]["gap"] = "Уточните время или регион тарифа у поставщика."
-        models.setdefault(rec["provider"], {})[name] = rec
+        add_model(models.setdefault(rec["provider"], {}), rec, LITE)
     return models
 
 
@@ -154,9 +166,37 @@ def results(text):
     return records
 
 
+def gemini_free(text):
+    """Извлекает бесплатные условия для текста из стандартной таблицы Google."""
+    models = {}
+    for section in text.split("\n## ")[1:]:
+        title, _, page = section.partition("\n")
+        match = re.search(r"\{#(gemini-[a-z0-9.-]+)\}", title)
+        if not match or re.search(r"live|transcrib|image|audio|tts|embedding|banana|omni", title, re.I):
+            continue
+        model = match[1]
+        if f"[`{model}`]" not in page.split("<table>", 1)[0]:
+            continue
+        table = re.search(r"\nStandard\s+<table>(.*?)</table>", page, re.S)
+        if not table:
+            continue
+        rows = [[cell.strip() for cell in re.findall(r"<t[dh]>(.*?)</t[dh]>", row, re.S)]
+                for row in re.findall(r"<tr>(.*?)</tr>", table[1], re.S)]
+        if not rows or rows[0][:2] != ["Feature", "Free Tier"]:
+            continue
+        if all(any(len(row) >= 2 and row[0].split(" (")[0] == field and row[1] == "Free of charge"
+                   for row in rows[1:]) for field in ("Input price", "Output price")):
+            models[model] = dict(provider="gemini", model=model, free_tier=True)
+    if not models:
+        raise ValueError("Не удалось подтвердить бесплатные условия для текста.")
+    return models
+
+
 def public(source):
     host, _, path = SOURCES[source].removeprefix("https://").partition("/")
     raw = read(host, "/" + path)
+    if source == "gemini_pricing":
+        return gemini_free(raw)
     if source in business.SOURCES:
         return business.parse(source, raw, read)
     if source in BENCHMARKS:
@@ -181,6 +221,11 @@ def claude_capabilities(item, entry):
 
 
 def account(name, options, public_models):
+    if name == "loopback":
+        status, ids = local_catalog.probe(options.get("port"))
+        if status not in ("listed", "empty"):
+            raise ValueError("Совместимый сервер не вернул каталог.")
+        return {model: dict(model=model, provider=name, modes=[], tariff=None) for model in ids}
     if name == "ollama":
         ids = connections.local_models()
         if ids is None:

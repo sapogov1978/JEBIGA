@@ -1,5 +1,6 @@
 """Собирает начальный справочник из открытых источников без доступа к состоянию проектов."""
 
+import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -24,9 +25,12 @@ def render(entries):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--prices", action="store_true", help="Обновить только открытые тарифы")
+    args = parser.parse_args()
     output = knowledge.BUNDLE
-    entries = {}
-    for name in catalog.SOURCES:
+    entries = json.loads(output.read_text(encoding="utf-8"))["sources"] if args.prices else {}
+    for name in (catalog.PRICES if args.prices else catalog.SOURCES):
         raw = catalog.public(name)
         stamp = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
         entries[name] = knowledge.entry(name, raw, stamp)
