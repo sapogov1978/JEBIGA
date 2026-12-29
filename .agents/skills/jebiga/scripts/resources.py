@@ -18,12 +18,18 @@ from teams import checked
 import vault
 
 FILE = "resources.json"
-ACTIONS = ("setup", "refresh", "resources", "knowledge")
+ACTIONS = ("setup", "connect", "refresh", "resources", "knowledge")
 ERRORS = (OSError, HTTPException, ValueError, KeyError, TypeError, IndexError, AttributeError, ArithmeticError)
 
 
 def commands(actions):
     model_knowledge.commands(actions)
+    add = actions.add_parser("connect", help="Проверить и добавить одно подключение без запуска моделей")
+    add.add_argument("provider", choices=sorted(connections.providers()))
+    add.add_argument("--allow-external", action="store_true")
+    add.add_argument("--new-key", action="store_true", help="Открыть локальное окно для нового ключа")
+    add.add_argument("--account", default="work")
+    add.add_argument("--region")
     start = actions.add_parser("setup", help="Настроить реестр и доступ к поставщикам")
     start.add_argument("--provider", action="append", choices=sorted(connections.providers()), default=[])
     start.add_argument("--detected", action="store_true", help="Подключить службы с доступными переменными ключей")
@@ -219,11 +225,43 @@ def diff(old, data):
     return changes
 
 
-def refresh(root, repo, cfg, old):
+def connect(root, repo, args, old):
+    """Запрашивать только каталог выбранной службы. Сохранять ограничения проекта."""
+    name = args.provider
+    if name != "ollama" and not args.allow_external:
+        raise ValueError("Для внешнего подключения нужно разрешение владельца.")
+    if expired(old):
+        raise ValueError("Сначала обновите устаревшие подключения проекта.")
+    if not re.fullmatch("[a-z][a-z0-9_]{0,47}", args.account):
+        raise ValueError("Проверьте имя учётной записи.")
+    settings = old.get("settings", dict(access={}, hours=24, models=[], reasoning=[], offline=True))
+    if name in settings["access"]:
+        raise ValueError("Поставщик уже настроен. Сначала проверьте действующее подключение.")
+    options = credentials(name, args.account, False)
+    if args.region:
+        options["region"] = args.region
+    connections.resolve(repo, name, options.get("credential"), args.region, root)
+    if args.new_key:
+        if "credential" not in options:
+            raise ValueError("Это подключение не требует ключа.")
+        options["credential"] = vault.window(name, args.account)
+    cfg = dict(settings, access={**settings["access"], name: options},
+               offline=settings["offline"] and name == "ollama",
+               public=settings.get("public", not settings["offline"]))
+    data = refresh(root, repo, cfg, old, adding=name)
+    return dict(provider=name, models=len(data["accounts"][name]), generation_tested=False)
+
+
+def refresh(root, repo, cfg, old, *, adding=None):
     import runtime
     at = clock()
     errors, public, accounts, profiles, results = {}, {}, {}, {}, []
-    if not cfg["offline"]:
+    if adding and old:
+        # Сохраняем прежний срок и дату снимка. Остальные службы не проверяли.
+        errors, public = old["errors"].copy(), old["public"]
+        accounts, profiles = old["accounts"].copy(), old["profiles"].copy()
+        results = old["benchmarks"]
+    if not adding and not cfg["offline"] and cfg.get("public", True):
         fresh = {}
         for source in catalog.SOURCES:
             try:
@@ -241,13 +279,20 @@ def refresh(root, repo, cfg, old):
                 errors[source + ".public"] = "Источник недоступен или изменил формат."
         model_knowledge.update(root, fresh)
     for name, options in cfg["access"].items():
+        if adding and name != adding:
+            continue
         if name not in connections.providers() or cfg["offline"] and name != "ollama":
             raise ValueError("Неизвестный или запрещённый поставщик.")
         try:
             rows = codex_models() if name == "codex" else catalog.account(name, options, public.get(name, {}))
-            profiles.update(configs(repo, root, name, rows, options, cfg))
+            configured = configs(repo, root, name, rows, options, cfg)
+            if adding and not configured:
+                raise ValueError("Нет подходящих профилей.")
+            profiles.update(configured)
             accounts[name] = rows
         except ERRORS:
+            if adding:
+                raise ValueError("Подключение не добавлено. Проверьте доступ и ограничения на выбор моделей.") from None
             errors[name] = "Проверьте доступ, модель, регион и наличие адаптера."
     previous = old.get("accounts", {})
     changes = diff(previous, accounts)
@@ -256,13 +301,17 @@ def refresh(root, repo, cfg, old):
         if name in previous:
             changes = [row for row in changes if row["provider"] != name]
     next_check = at + timedelta(hours=cfg["hours"])
+    if adding and old:
+        at = datetime.fromisoformat(old["checked_at"])
+        next_check = datetime.fromisoformat(old["next_check"])
     for config in profiles.values():
         until = deadline(accounts[config["adapter"]][config["model"]])
         if until and until < next_check:
             next_check = until
     data = dict(schema=1, settings=cfg, checked_at=at.isoformat(), next_check=next_check.isoformat(),
                 public=public, accounts=accounts, profiles=profiles, errors=errors,
-                changes=changes, benchmarks=results, sources={} if cfg["offline"] else catalog.SOURCES)
+                changes=changes, benchmarks=results,
+                sources={} if cfg["offline"] or not cfg.get("public", True) else catalog.SOURCES)
     previous_public = old.get("public", {})
     # Сравниваем доступные каталоги независимо от сбоя другой службы.
     data["public_changes"] = diff({k: v for k, v in previous_public.items() if k in public}, public)
@@ -287,6 +336,8 @@ def summary(data):
 
 def manage(root, repo, args):
     data = load(root)
+    if args.action == "connect":
+        return connect(root, repo, args, data)
     if args.action == "setup":
         cfg, detected = settings(args, data, repo)
         return dict(summary(refresh(root, repo, cfg, data)), detected=detected)

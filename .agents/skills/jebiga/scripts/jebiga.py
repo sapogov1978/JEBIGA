@@ -16,6 +16,7 @@ import time
 import tomllib
 
 import runtime
+import welcome
 import workspace
 import teams
 from language_prompt import first_prompt
@@ -25,7 +26,7 @@ SKILL = Path(__file__).resolve().parents[1]
 PROJECT = SKILL.parents[2]
 STATE = PROJECT / ".jebiga"
 TASK = re.compile(r"JEBIGA-[0-9]{3,}")
-CORE_VERSION = "0.27.0"
+CORE_VERSION = "0.28.0"
 PACKS = {"roles": ("jebiga-roles/1", "catalogs", ROLE),
          "expertise": ("jebiga-expertise/1", "expertise-catalogs", TOPIC)}
 EXTENSIONS = {"roles": ".agent", "expertise": ".expertise"}
@@ -841,6 +842,21 @@ def main():
     args = parser.parse_args()
     if args.command == "context" and re.fullmatch(r"ADE-[0-9]{3,}", args.task):
         return legacy_context(args.task)
+    if args.command == "runtime" and args.action == "welcome":
+        repo = source(read_only=True)
+        tag = project_language()
+        if not tag:
+            info = {"language": None, "prompt": first_prompt()[0]}
+        elif args.proceed:
+            with assignment_lock(STATE, "project.lock"):
+                write_atomic(STATE / "welcome.done", "1\n")
+            info = {"language": tag, "show": False}
+        elif not args.again and (check_path(STATE / "welcome.done").exists() or
+                                 any(TASK.fullmatch(p.name) for p in check_path(STATE / "tasks").glob("JEBIGA-*"))):
+            info = {"language": tag, "show": False}
+        else:
+            info = {"language": tag, "show": True, **welcome.overview(STATE, repo)}
+        return print(json.dumps(info, ensure_ascii=False))
     if args.command == "runtime" and args.action == "discover":
         info = runtime.discover(STATE, source(read_only=True), args)
         return print(json.dumps(info, ensure_ascii=False, indent=2))

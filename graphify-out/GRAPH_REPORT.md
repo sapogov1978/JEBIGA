@@ -1,121 +1,118 @@
-# Graph Report - JEBIGA  (2026-12-26)
+# Graph Report - JEBIGA  (2026-12-29)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
 
 ## Summary
-- 4615 nodes · 10216 edges · 308 communities (269 shown, 39 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 443 edges (avg confidence: 0.91)
+- 4651 nodes · 10315 edges · 309 communities (271 shown, 38 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 449 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
+- fact_checks.py
 - checked
 - Registry
-- digest
-- project_score.py
 - question
-- qualification.py
-- knowledge.py
-- page
-- json
-- TestSelection
-- __init__.py
-- _api.py
-- workspace.py
+- manage_staff
+- monitor.py
+- pathlib
+- lab.py
 - teams.py
-- Effectiveness
-- main
-- scope
-- text
-- TransportTests
-- business_benchmarks.py
-- amount
-- TestReleases
-- mobile_games.md
-- EmployeeTests
-- proof
-- references/staffing.md
 - profiles
+- method
+- text
+- json
+- workplan.py
+- TestReleases
+- sys
+- effectiveness.py
+- digest
+- governance.py
+- architecture
+- Effectiveness
+- mobile_games.md
+- business_benchmarks.py
 - tomllib
+- EngineeringTests
+- EmployeeTests
+- resources.py
 - TestJEBIGA
 - TestRuntime
-- audit.py
-- fractions
-- method
-- interview.py
-- runtime.py
-- effectiveness.py
-- Как включить сверку
-- connections.py
-- lab.py
-- service_score.py
+- publications.py
+- TestSelection
+- amount
+- .run_cli
+- RegistryTests
+- ADR-0027. Как выбрать объём проверки и оценить вклад участников
 - ManagementTests
 - TestQualification
-- RegistryTests
-- model_catalog.py
-- JEBIGA Core 0.27.0
-- TestWorkspace
-- EngineeringTests
-- finance_score.py
 - README.md
+- TestWorkspace
+- subprocess
 - test_facts.py
+- finance_score.py
+- employees.py
+- project_trial.py
 - TestBudget
-- portfolio.py
-- trials.py
+- construction
+- model_catalog.py
 - TestPublications
 - model_knowledge.py
-- resources.py
-- .staffed_project
+- decision
 - TestSelection
 - adapter_catalog.py
-- describe
+- service_score.py
 - manifest.json
-- argparse
-- monitor.py
+- Как подготовить подбор
 - layout.c
 - AdapterTests
-- build_release.py
-- architecture
-- interview_benchmark.py
-- TestPricing
-- ArchitectTests
-- FinanceScoreTests
-- ProviderTests
+- WelcomeTests
+- JEBIGA Core 0.28.0
+- PackageTests
+- TestShortlist
 - StaffMethods
-- Benchmarks
-- MarketingTests
-- KnowledgeTests
-- TestAudit
-- ChatTests
-- FinanceTests
-- ServiceReviewTests
-- interface
-- subprocess
-- TestBuildRelease
-- TestComposition
-- InstalledHandmade
-- ProportionalTests
+- workspace.py
+- build_release.py
 - Работа с JEBIGA
 - method_sources.py
+- knowledge.py
+- FinanceScoreTests
+- ProviderTests
+- recruiting
+- __init__.py
+- FinanceTests
+- KnowledgeTests
 - Источники методик JEBIGA
-- update_model_knowledge.py
-- Как подготовить подбор
-- TestFigures
-- architecture.md
-- project_trial.py
-- Кадровая служба команды
+- TestAudit
+- ChatTests
+- InstalledHandmade
+- interface
+- re
+- ArchitectTests
+- TestBuildRelease
+- TestComposition
 - marketing
-- TestService
+- ProportionalTests
+- GameCases
+- TransportTests
+- connections.py
+- check.py
+- Как проверить опыт
+- Как включить сверку
+- Benchmarks
+- agent_brief
+- architecture.md
+- Кадровая служба команды
 - Как работает JEBIGA
-- decision
+- management_methods
 - Выбор объектного паттерна по причине изменения
 - Системный архитектор
 - Game Development. Разработка игр
-- agent_brief
-- Разработка JEBIGA
 - Маркетинг и управление продажами
+- Как собрать документы проекта
+- vault.py
+- Когда выделять общее правило в коде
 - Разделение стоимости вызова и размещения данных
-- Пересечение двух выпуклых фигур в один момент
 - Повтор ввода из снимка состояния
 - Поиск дефектов движения через штатный ввод
 - Android. Установка и обновление поставляемой сборки
@@ -198,11 +195,8 @@
 - Unreal Engine и C++. Группы обновления и контексты ввода
 - iOS. Архив, возможности и тестовая поставка
 - Методологии
-- Как вести инженерные работы
+- experience.py
 - ADR-0004. Управление ресурсами, стоимостью и бюджетом проекта
-- ADR-0007. Выбор подключения и доступ к ключам API
-- 0023-staff-effectiveness.md
-- timeline
 - DDD. Инварианты и границы агрегата
 - ADR. Запись и пересмотр архитектурного решения
 - ATAM. Оценка архитектурных компромиссов
@@ -221,7 +215,6 @@
 - C4. Динамическая схема
 - DRY. Один источник правила и проверка его копий
 - Монолит. От простого приложения к проверяемым границам модулей
-- management_methods
 - QAW. Семинар по атрибутам качества
 - Репликация. Подтверждение записи и свежесть чтения
 - Тайм-ауты, повторы и размыкание цепи
@@ -230,93 +223,100 @@
 - Микросервисы. Проверка автономности и цены разделения
 - Границы выпуска. Монолит, модули или микросервисы
 - Смена владельца записи. Защита от запоздавшей команды
-- Когда выделять общее правило в коде
+- Пересечение двух выпуклых фигур в один момент
 - Лучшее время участка и задержка всей операции
 - Первый контакт и остаток шага
 - Как подключить свой модуль правил
-- Project
-- Как собрать документы проекта
-- database
+- Журнал изменений JEBIGA
 - ADR-0003. Модель компетенций и квалификационных требований
-- continuity/README.md
+- Разработка JEBIGA
 - NALSD. Расчёт мощности и проверка пределов системы
+- proof
 - Надёжная доставка. Outbox и идемпотентный получатель
 - Защита от перегрузки и время разбора очереди
 - Шардинг. Ключ, перекос и перенос данных
 - Редкие медленные ответы и параллельные вызовы
-- TestShortlist
-- Как создать и подключить свой адаптер
+- MarketingTests
 - Сотрудники проекта и назначения в команду
+- Реестр моделей и тарифов
 - Справочник подключений JEBIGA
-- Журнал изменений JEBIGA
-- vault.py
-- brief
+- ADR-0002. Управление составом команды и жизненным циклом компетенций
+- ADR-0006. Независимость JEBIGA от модели и среды исполнения
 - Что получилось на каждом этапе
 - Как проверить универсальность решения JEBIGA
 - Закупки и поддержка клиентов в сравнении с Codex
-- Методики кадровой службы
+- interview.py
 - Как JEBIGA подбирает команду
-- sqlite3
-- devops
-- Реестр моделей и тарифов
+- database
 - Работа с репозиторием JEBIGA
+- ADR-0005. Границы Core, общая память и обмен данными
 - ADR-0025. Проверка фактов, управление доказательствами и достоверностью решений
 - Методики интервью и проверка работы аналитика
 - Все 75 сценариев
+- Помогает ли постоянная финансовая команда точнее считать цены?
 - Как команда управляет проектом
 - JEBIGA-NNN
-- Как подключить модель сотруднику
+- devops
 - ADR-0001. Независимость JEBIGA Core от состава команды
-- ADR-0005. Границы Core, общая память и обмен данными
 - ADR-0010. Общий документ проекта и документы по запросу
-- finance
-- revision
+- ADR-0020. Уведомления об изменении методик и оценка влияния на проекты
+- ADR-0030. Выбор моделей по плану работ и учёт расходов
+- ADR-0031. Управление вычислительными ресурсами и жизненным циклом моделей
+- Что меняют инструкции специалиста JEBIGA
 - Инженерные методы Handmade
-- Помогает ли постоянная финансовая команда точнее считать цены?
-- programming
-- ADR-0009. Независимый аудит проекта и решение заказчика
-- ADR-0016. Проверка оснований, расчётов и полномочий
+- brief
+- ADR-0007. Выбор подключения и доступ к ключам API
+- CONCEPT.md
 - ADR-0017. Актуальность решений и границы вопросов заказчику
 - ADR-0018. Пакеты методик и проверка результатов
 - ADR-0019. Обновление методик и повторная проверка сотрудников
-- ADR-0021. Подбор сотрудников для связанных работ
-- hm_compress
-- fact_checking
-- Бюджет проекта
-- Как JEBIGA проверяет факты
+- revision
+- runtime.py
+- read_profile
 - Как финансовая команда проверяет решение
-- publishing-guide.md
-- construction
+- finance
 - engineering/README.md
 - Наблюдения на учебном стенде
-- Учебные наблюдения
-- Модуль управления
-- markdown
-- Как назначить финансовое задание
-- team_catalog
+- audit.py
+- techniques.py
+- fact_checking
+- Как сопоставить испытание с приёмкой
+- JEBIGA
+- programming
 - ADR-0008. Сотрудник проекта, назначение в команду и допуск к заданию
-- ADR-0011. Сборка команды под задачу
-- ADR-0012. Уровни управления и полномочия
-- ADR-0013. Подключаемые методологии управления
+- shortlist.py
+- hashlib
+- os
 - ADR-0014. Управление исполнением и отклонениями
 - ADR-0015. Оценка эффективности и улучшение работы
-- ADR-0029. Обязательные методики профиля и проверка финансовых решений
+- ADR-0028. Совместная оценка участия исполнителя
 - ADR-0033. Выбор методик маркетинга и управления продажами
-- ADR-0034. Проверка изменений программного продукта
-- handmade
-- check.py
-- Память проекта, зависимости и сообщения
-- Что меняют инструкции специалиста JEBIGA
-- language_prompt.py
-- ADR-0035. Инженерные направления и требования к исполнителю
+- comparison.py
+- interview_benchmark.py
+- evidence.py
+- audit/README.md
+- test_verification.py
 - chat-start.md
-- ServiceScoreTests
-- MarketStudy
-- WorkshopTests
+- metering.py
+- install.py
+- ServiceReviewTests
+- team_catalog
+- workshop/README.md
+- language_prompt.py
+- ADR-0016. Проверка оснований, расчётов и полномочий
+- ADR-0021. Подбор сотрудников для связанных работ
+- ADR-0026. Когда можно использовать прежние оценки
+- Учебные наблюдения
+- test_shortlist.py
+- ADR-0023. Оценка решений кадровой службы
+- ADR-0029. Обязательные методики профиля и проверка финансовых решений
+- ADR-0034. Проверка изменений программного продукта
+- ADR-0035. Инженерные направления и требования к исполнителю
+- InvalidLanguageCode
 
 ## God Nodes (most connected - your core abstractions)
 1. `method()` - 292 edges
-2. `checked()` - 118 edges
+2. `checked()` - 119 edges
 3. `profiles()` - 107 edges
 4. `text()` - 98 edges
 5. `digest()` - 91 edges
@@ -333,10 +333,10 @@
   docs/development.md → .agents/skills/jebiga/scripts/jebiga.py
 - `Что получает проект` --references--> `revision()`  [INFERRED]
   docs/usage.md → .agents/skills/jebiga/scripts/jebiga.py
-- `2. Зарегистрируйте утверждение` --references--> `decision()`  [INFERRED]
-  .agents/skills/jebiga/references/facts.md → tests/test_knowledge.py
-- `Как проверить актуальность записи` --references--> `memory()`  [INFERRED]
-  docs/policy-module.md → .agents/skills/jebiga/scripts/workspace.py
+- `Что изменилось благодаря проверкам` --references--> `resources()`  [INFERRED]
+  docs/workshop/README.md → .agents/skills/jebiga/scripts/policy/plan.py
+- `Как управлять несколькими проектами` --references--> `portfolio()`  [INFERRED]
+  docs/management-guide.md → .agents/skills/jebiga/scripts/policy/execution.py
 
 ## Import Cycles
 - 3-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/workplan.py -> .agents/skills/jebiga/scripts/policy/budget.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
@@ -348,1115 +348,1123 @@
 - 3-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/selection.py -> .agents/skills/jebiga/scripts/policy/comparison.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
 - 3-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/selection.py -> .agents/skills/jebiga/scripts/policy/shortlist.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
 - 3-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/selection.py -> .agents/skills/jebiga/scripts/policy/experience.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
-- 3-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/knowledge.py -> .agents/skills/jebiga/scripts/policy/compose.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
 - 3-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/knowledge.py -> .agents/skills/jebiga/scripts/policy/portfolio.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
+- 3-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/knowledge.py -> .agents/skills/jebiga/scripts/policy/compose.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
+- 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/workplan.py -> .agents/skills/jebiga/scripts/policy/metering.py -> .agents/skills/jebiga/scripts/policy/budget.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
 - 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/selection.py -> .agents/skills/jebiga/scripts/policy/workplan.py -> .agents/skills/jebiga/scripts/policy/budget.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
 - 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/staffing.py -> .agents/skills/jebiga/scripts/policy/workplan.py -> .agents/skills/jebiga/scripts/policy/budget.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
-- 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/workplan.py -> .agents/skills/jebiga/scripts/policy/metering.py -> .agents/skills/jebiga/scripts/policy/budget.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
 - 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/proportional.py -> .agents/skills/jebiga/scripts/policy/plan.py -> .agents/skills/jebiga/scripts/policy/budget.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
-- 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/proportional.py -> .agents/skills/jebiga/scripts/policy/plan.py -> .agents/skills/jebiga/scripts/policy/publications.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
 - 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/plan.py -> .agents/skills/jebiga/scripts/policy/publications.py -> .agents/skills/jebiga/scripts/policy/budget.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
-- 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/knowledge.py -> .agents/skills/jebiga/scripts/policy/compose.py -> .agents/skills/jebiga/scripts/policy/editions.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
-- 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/knowledge.py -> .agents/skills/jebiga/scripts/policy/portfolio.py -> .agents/skills/jebiga/scripts/policy/editions.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
+- 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/proportional.py -> .agents/skills/jebiga/scripts/policy/plan.py -> .agents/skills/jebiga/scripts/policy/publications.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
 - 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/knowledge.py -> .agents/skills/jebiga/scripts/policy/editions.py -> .agents/skills/jebiga/scripts/policy/governance.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
+- 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/knowledge.py -> .agents/skills/jebiga/scripts/policy/portfolio.py -> .agents/skills/jebiga/scripts/policy/editions.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
+- 4-file cycle: `.agents/skills/jebiga/scripts/policy/__init__.py -> .agents/skills/jebiga/scripts/policy/knowledge.py -> .agents/skills/jebiga/scripts/policy/compose.py -> .agents/skills/jebiga/scripts/policy/editions.py -> .agents/skills/jebiga/scripts/policy/__init__.py`
 
-## Communities (308 total, 39 thin omitted)
+## Communities (309 total, 38 thin omitted)
 
-### Community 0 - "checked"
-Cohesion: 0.16
-Nodes (38): active_methods(), add_roles(), assign(), catalog(), check_conflicts(), current_catalog(), describe(), extend_task() (+30 more)
+### Community 0 - "fact_checks.py"
+Cohesion: 0.15
+Nodes (18): active(), attachments(), changed_files(), citation(), classify(), evidence(), inline(), replace() (+10 more)
 
-### Community 1 - "Registry"
-Cohesion: 0.08
-Nodes (6): Registry, failures(), Requirements, GameLibraryTests, InstalledGameTests, read()
+### Community 1 - "checked"
+Cohesion: 0.14
+Nodes (47): active_methods(), add_roles(), assign(), assignment_lock(), catalog(), check_conflicts(), current_catalog(), describe() (+39 more)
 
-### Community 2 - "digest"
-Cohesion: 0.10
-Nodes (40): benchmark(), criteria(), describe_choice(), evidence(), explain(), fingerprint(), instructions(), objective() (+32 more)
-
-### Community 3 - "project_score.py"
-Cohesion: 0.18
-Nodes (10): Оценка открытых ответов, aggregate(), changes(), demo(), demo_week(), diff(), evaluate(), expected() (+2 more)
-
-### Community 4 - "question"
+### Community 2 - "Registry"
 Cohesion: 0.06
-Nodes (42): Как проверить основания до сборки, Выбор подхода, Как выбрать кадровую методику, conflict(), 1. Определите, что проверить, 2. Запросите подбор, 4. Повторите проверку, Проверка полноты интервью по предметным областям (+34 more)
+Nodes (18): Бюджет проекта, Действия при дефиците, Подготовьте смету, Примеры смет, Проведите испытание, Сравните кандидатов и откройте резерв, Установите лимиты, Учтите фактические расходы (+10 more)
 
-### Community 5 - "qualification.py"
-Cohesion: 0.09
-Nodes (29): install(), prepare(), proposal(), run(), apply(), check(), encode(), fields() (+21 more)
+### Community 3 - "question"
+Cohesion: 0.05
+Nodes (50): Как проверить основания до сборки, Выбор подхода, Как вести задачу, Как выбрать объём проверки, Как измерить вклад участников, Как менеджер и кадровая служба оценивают участие, Как разобрать карточку из системы управления проектами, Как собрать команду (+42 more)
 
-### Community 7 - "knowledge.py"
-Cohesion: 0.23
-Nodes (22): append(), history(), accept(), exam(), examine(), pending(), process(), run() (+14 more)
-
-### Community 8 - "page"
-Cohesion: 0.23
-Nodes (6): page(), seed(), TestChanges, fetch(), fetch(), fetch()
-
-### Community 9 - "json"
-Cohesion: 0.09
-Nodes (3): method_report(), reviewed(), TestAuditRules
-
-### Community 10 - "TestSelection"
-Cohesion: 0.29
-Nodes (3): TestSelection, invoke(), InstalledManagement
-
-### Community 11 - "__init__.py"
-Cohesion: 0.07
-Nodes (34): api(), Протокол адаптера, gate(), reviews(), load(), Directory, before_brief(), before_result() (+26 more)
-
-### Community 12 - "_api.py"
+### Community 4 - "manage_staff"
 Cohesion: 0.11
-Nodes (12): chat_answer(), chat_request(), counts(), detail(), exchange(), serve(), parse(), build() (+4 more)
+Nodes (13): report(), Directory, check_team_methods(), latest_methods(), manage_staff(), candidate(), method_updates(), show_staff() (+5 more)
 
-### Community 13 - "workspace.py"
-Cohesion: 0.15
-Nodes (25): Выбор команды, Выполнение, Работа с задачей в чате, publish(), dependencies(), analyse(), Basis, commands() (+17 more)
+### Community 5 - "monitor.py"
+Cohesion: 0.12
+Nodes (7): changes(), Document, download(), excerpt(), public(), Redirect, check()
 
-### Community 14 - "teams.py"
-Cohesion: 0.06
-Nodes (40): validate(), build(), assign(), include(), listing(), manifest(), method_options(), read_observations() (+32 more)
+### Community 6 - "pathlib"
+Cohesion: 0.07
+Nodes (8): count(), experiment(), finish(), pending(), receive(), ServiceScoreTests, main(), render()
 
-### Community 15 - "Effectiveness"
-Cohesion: 0.20
-Nodes (3): Effectiveness, assess(), ProjectTrialTests
-
-### Community 16 - "main"
-Cohesion: 0.23
-Nodes (11): assignment_lock(), execute(), InvalidLanguageCode, language_tag(), main(), participants(), project_language(), set_language() (+3 more)
-
-### Community 17 - "scope"
-Cohesion: 0.20
-Nodes (11): Как проверить выпуск перед передачей, Где нужен протокол, Границы проверки, Зачем нужны два сотрудника, Как проверить одну операцию, Независимая проверка расчётов, scope(), ADR-0024. Полномочия и приёмка работ (+3 more)
-
-### Community 18 - "text"
+### Community 7 - "lab.py"
 Cohesion: 0.08
-Nodes (58): plan(), experiment(), check_conditions(), current_files(), day(), gate(), guard(), open_claim() (+50 more)
+Nodes (19): direction_probe(), export_fields(), first_difference(), input_step(), intersection(), intervals(), main(), minkowski() (+11 more)
 
-### Community 20 - "business_benchmarks.py"
-Cohesion: 0.15
-Nodes (22): Испытания по направлениям, Как объединить проекты, Как читать опыт организации, Как читать результаты, Обновление, Открытые сведения, Что известно о моделях, aipm() (+14 more)
-
-### Community 21 - "amount"
+### Community 8 - "teams.py"
 Cohesion: 0.08
-Nodes (31): 1. Менеджер определяет работы, amount(), display(), forecast(), Ledger, quantities(), manage_budget(), aggregate() (+23 more)
+Nodes (35): validate(), build(), assign(), include(), describe(), listing(), manifest(), method_options() (+27 more)
 
-### Community 23 - "mobile_games.md"
-Cohesion: 0.06
-Nodes (24): Как ваш ответ меняет следующий вопрос, Как проходит интервью, Что вы получите, Процедуры команды, Серверная разработка, Процедуры команды, Строительство, Базы данных (+16 more)
-
-### Community 25 - "proof"
-Cohesion: 0.09
-Nodes (39): admission(), binding(), doc_task_keys(), order(), portfolio(), positions(), positive(), prepare() (+31 more)
-
-### Community 26 - "references/staffing.md"
-Cohesion: 0.25
-Nodes (3): Выбор среды, Как испытать независимого аудитора, Критерии для проверяющего
-
-### Community 27 - "profiles"
+### Community 9 - "profiles"
 Cohesion: 0.02
-Nodes (89): profiles(), methodology, hm_minkowski, hm_walk, jebiga_design_reviewer, jebiga_game_designer, jebiga_technologist, jebiga_ui_designer (+81 more)
+Nodes (102): profiles(), methodology, hm_compress, hm_layout, hm_minkowski, hm_repeat, hm_replay, hm_walk (+94 more)
 
-### Community 28 - "tomllib"
-Cohesion: 0.07
-Nodes (15): EngineeringCatalogTests, read(), HandmadeCatalog, read(), GameCases, architecture_guides(), engineering_guides(), engineering_sections() (+7 more)
-
-### Community 30 - "TestRuntime"
-Cohesion: 0.30
-Nodes (4): TestRuntime, do_GET(), do_POST(), reply()
-
-### Community 31 - "audit.py"
-Cohesion: 0.11
-Nodes (24): check_report(), commands(), current(), decide(), finish(), materials(), prepare(), run() (+16 more)
-
-### Community 32 - "fractions"
-Cohesion: 0.20
-Nodes (4): p99(), paired(), partitions(), recovery()
-
-### Community 33 - "method"
+### Community 10 - "method"
 Cohesion: 0.05
 Nodes (82): method(), mobile_games, Android. Установка и обновление поставляемой сборки, Доступность игровых сигналов, Показ рекламы между попытками, Анимация, контакт и пропуск кадров, Арт-дирекция и иерархия кадра, Доставка ресурсов и пиковая память (+74 more)
 
-### Community 34 - "interview.py"
-Cohesion: 0.05
-Nodes (75): Как подключить свою методику, Как принять результат, Как проверить исполнителя, Пакеты методик, required(), active(), attachments(), changed_files() (+67 more)
+### Community 11 - "text"
+Cohesion: 0.15
+Nodes (30): experiment(), check_conditions(), current_files(), day(), guard(), open_claim(), participant(), review() (+22 more)
 
-### Community 35 - "runtime.py"
-Cohesion: 0.26
-Nodes (13): discover(), blocked(), describe(), discover(), effort(), manage(), path_for(), profile() (+5 more)
+### Community 12 - "json"
+Cohesion: 0.07
+Nodes (4): method_report(), reviewed(), TestAuditRules, TestPricing
 
-### Community 36 - "effectiveness.py"
-Cohesion: 0.12
-Nodes (23): check_plan(), collect(), criteria(), evidence(), expenses(), feedback(), observations(), observed_issue() (+15 more)
+### Community 13 - "workplan.py"
+Cohesion: 0.13
+Nodes (28): benchmark(), evidence(), fingerprint(), score(), validate_evidence(), grade(), pending(), validate() (+20 more)
 
-### Community 37 - "Как включить сверку"
-Cohesion: 0.12
-Nodes (15): Как включить сверку, Как команда обновляет методики, Как поручить разбор специалистам, Как проверить изменение вручную, Как проверить несколько проектов, Как проверить сотрудников, Что поручить в чате, platform() (+7 more)
+### Community 15 - "sys"
+Cohesion: 0.10
+Nodes (13): chat_answer(), chat_request(), counts(), detail(), exchange(), serve(), parse(), build() (+5 more)
 
-### Community 38 - "connections.py"
-Cohesion: 0.28
-Nodes (13): builtin(), credential_state(), discover(), environment(), get_key(), local_models(), matches(), providers() (+5 more)
+### Community 16 - "effectiveness.py"
+Cohesion: 0.22
+Nodes (15): check_plan(), collect(), criteria(), evidence(), expenses(), feedback(), observations(), observed_issue() (+7 more)
 
-### Community 39 - "lab.py"
+### Community 17 - "digest"
+Cohesion: 0.09
+Nodes (35): instructions(), check(), encode(), fields(), guide(), propose(), render(), resolve() (+27 more)
+
+### Community 18 - "governance.py"
 Cohesion: 0.17
-Nodes (12): direction_probe(), export_fields(), first_difference(), input_step(), intersection(), intervals(), main(), minkowski() (+4 more)
+Nodes (27): admission(), binding(), doc_task_keys(), order(), portfolio(), positions(), positive(), prepare() (+19 more)
 
-### Community 40 - "service_score.py"
-Cohesion: 0.18
-Nodes (4): compare(), expenses(), grade(), load()
-
-### Community 42 - "TestQualification"
-Cohesion: 0.44
-Nodes (3): TestQualification, put(), renew()
-
-### Community 43 - "RegistryTests"
-Cohesion: 0.16
-Nodes (5): args(), fixture(), RegistryTests, reply(), invoke()
-
-### Community 44 - "model_catalog.py"
-Cohesion: 0.21
-Nodes (12): account(), claude_capabilities(), direct(), finance(), number(), percent(), price(), public() (+4 more)
-
-### Community 45 - "JEBIGA Core 0.27.0"
-Cohesion: 0.15
-Nodes (13): JEBIGA Core 0.27.0, Выпуски ролей, Модуль управления, Подключение готовой команды, Предыдущие установки, Продолжение задачи, Сборка команды в проекте, Свои агенты и экспертизы (+5 more)
-
-### Community 48 - "finance_score.py"
-Cohesion: 0.20
-Nodes (14): Как проверить расчёты, batches(), call_id(), decode(), evaluate(), get(), take(), main() (+6 more)
-
-### Community 49 - "README.md"
-Cohesion: 0.08
-Nodes (23): ADR-0031. Управление вычислительными ресурсами и жизненным циклом моделей, Открытые данные и опыт организации, Последствия, Причина, Решение, ADR-0032. Предварительный отбор агентных сущностей и выбор состава команды, Ограничения, Причина (+15 more)
-
-### Community 50 - "test_facts.py"
-Cohesion: 0.17
-Nodes (13): Выделите время и назначьте проверку, Подготовьте документ, Проверка фактов и повторное интервью, Проверьте утверждение, Разделите высказывание на части, admit(), claim(), fact() (+5 more)
-
-### Community 52 - "portfolio.py"
-Cohesion: 0.18
-Nodes (10): resolve(), alert(), assess(), deliver(), impact(), project(), qualifications(), received() (+2 more)
-
-### Community 53 - "trials.py"
-Cohesion: 0.12
-Nodes (7): enumerate_paths(), fixed_steps(), next_round(), plane_hit(), reachable(), reaction_window(), wrapped_angle()
-
-### Community 55 - "model_knowledge.py"
-Cohesion: 0.16
-Nodes (9): commands(), entry(), index(), public(), read(), sources(), update(), commands() (+1 more)
-
-### Community 56 - "resources.py"
-Cohesion: 0.21
-Nodes (18): auto(), clock(), codex_models(), configs(), credentials(), deadline(), diff(), expired() (+10 more)
-
-### Community 59 - "adapter_catalog.py"
-Cohesion: 0.31
-Nodes (8): commands(), discover(), entry(), load(), manage(), metadata(), path_for(), commands()
-
-### Community 60 - "describe"
-Cohesion: 0.05
-Nodes (51): describe(), audit, backend, Проверка совместимости по контракту потребителя, Проверка постраничной выдачи, Повторяемость запроса, Ограничение длительности вызова, coordination (+43 more)
-
-### Community 61 - "manifest.json"
-Cohesion: 0.15
-Nodes (12): admission.txt, calls.json, financial_controller-trial.txt, financial_controller.txt, orders.json, pricing_analyst-trial.txt, pricing_analyst.txt, protocol.md (+4 more)
-
-### Community 62 - "argparse"
-Cohesion: 0.15
-Nodes (10): checksum(), main(), main(), briefs(), digest(), main(), observe(), prompt() (+2 more)
-
-### Community 63 - "monitor.py"
-Cohesion: 0.14
-Nodes (6): changes(), Document, download(), excerpt(), public(), Redirect
-
-### Community 64 - "layout.c"
-Cohesion: 0.19
-Nodes (10): arrays_call(), arrays_tag(), main(), now_ns(), rows_call(), rows_tag(), twice(), Выбор процедур в комплекте для чата (+2 more)
-
-### Community 66 - "build_release.py"
-Cohesion: 0.16
-Nodes (16): claude_entry(), install(), module_payload(), payload(), archive(), build(), build_adapter(), build_agent() (+8 more)
-
-### Community 67 - "architecture"
+### Community 19 - "architecture"
 Cohesion: 0.06
 Nodes (34): architecture, DDD. Инварианты и границы агрегата, ADR. Запись и пересмотр архитектурного решения, ATAM. Оценка архитектурных компромиссов, ADD 2.0. Проектирование по атрибутам качества, Cache-Aside. Давность и обновление данных, CBAM. Экономическая оценка архитектурных вариантов, Конкурентные записи. Инвариант и граница транзакции (+26 more)
 
-### Community 68 - "interview_benchmark.py"
-Cohesion: 0.29
-Nodes (7): compare(), excerpt(), form(), integer(), load(), score(), suite_id()
+### Community 20 - "Effectiveness"
+Cohesion: 0.20
+Nodes (3): Effectiveness, assess(), ProjectTrialTests
 
-### Community 71 - "FinanceScoreTests"
+### Community 21 - "mobile_games.md"
+Cohesion: 0.06
+Nodes (28): Как ваш ответ меняет следующий вопрос, Как проходит интервью, Что вы получите, Процедуры команды, Серверная разработка, Процедуры команды, Строительство, Базы данных (+20 more)
+
+### Community 22 - "business_benchmarks.py"
+Cohesion: 0.15
+Nodes (22): Испытания по направлениям, Как объединить проекты, Как читать опыт организации, Как читать результаты, Обновление, Открытые сведения, Что известно о моделях, aipm() (+14 more)
+
+### Community 23 - "tomllib"
+Cohesion: 0.10
+Nodes (14): EngineeringCatalogTests, read(), HandmadeCatalog, read(), architecture_guides(), engineering_guides(), engineering_sections(), game_guides() (+6 more)
+
+### Community 26 - "resources.py"
+Cohesion: 0.20
+Nodes (19): auto(), clock(), codex_models(), configs(), connect(), credentials(), deadline(), diff() (+11 more)
+
+### Community 28 - "TestRuntime"
+Cohesion: 0.30
+Nodes (4): TestRuntime, do_GET(), do_POST(), reply()
+
+### Community 29 - "publications.py"
+Cohesion: 0.19
+Nodes (19): display(), block_html(), budget_html(), budget_summary(), cards(), cashflow_html(), chapter_html(), e() (+11 more)
+
+### Community 30 - "TestSelection"
+Cohesion: 0.29
+Nodes (3): TestSelection, invoke(), InstalledManagement
+
+### Community 31 - "amount"
+Cohesion: 0.20
+Nodes (4): amount(), forecast(), Ledger, quantities()
+
+### Community 33 - "RegistryTests"
+Cohesion: 0.16
+Nodes (5): args(), fixture(), RegistryTests, reply(), invoke()
+
+### Community 34 - "ADR-0027. Как выбрать объём проверки и оценить вклад участников"
+Cohesion: 0.33
+Nodes (6): ADR-0027. Как выбрать объём проверки и оценить вклад участников, Границы автоматической приёмки, Примеры, Причина, Решение, Учёт затрат
+
+### Community 36 - "TestQualification"
+Cohesion: 0.44
+Nodes (3): TestQualification, put(), renew()
+
+### Community 37 - "README.md"
+Cohesion: 0.10
+Nodes (17): Как это использовать, Помогает ли JEBIGA, когда условия проекта меняются, Что проверили, Что произошло после ответа, Правила сравнения до получения ответов, Испытания и затраты, Как запустить, Как работает платформа (+9 more)
+
+### Community 40 - "subprocess"
+Cohesion: 0.10
+Nodes (15): handle(), checksum(), main(), handle(), settings(), experiment(), independent(), main() (+7 more)
+
+### Community 41 - "test_facts.py"
+Cohesion: 0.17
+Nodes (13): Выделите время и назначьте проверку, Подготовьте документ, Проверка фактов и повторное интервью, Проверьте утверждение, Разделите высказывание на части, admit(), claim(), fact() (+5 more)
+
+### Community 42 - "finance_score.py"
+Cohesion: 0.20
+Nodes (14): Как проверить расчёты, batches(), call_id(), decode(), evaluate(), get(), take(), main() (+6 more)
+
+### Community 43 - "employees.py"
+Cohesion: 0.14
+Nodes (16): commands(), commands(), commands(), commands(), commands(), commands(), commands(), result_options() (+8 more)
+
+### Community 44 - "project_trial.py"
+Cohesion: 0.05
+Nodes (33): Если подключение не работает, Как создать и подключить свой адаптер, Обновление и удаление, Подключение модели, Подключение своего API, Пробное задание, Создание, Установка (+25 more)
+
+### Community 46 - "construction"
+Cohesion: 0.06
+Nodes (32): backend, Проверка совместимости по контракту потребителя, Проверка постраничной выдачи, Повторяемость запроса, Ограничение длительности вызова, construction, Проверка комплекта передачи объекта, Проверка влияния изменения проекта (+24 more)
+
+### Community 47 - "model_catalog.py"
+Cohesion: 0.21
+Nodes (12): account(), claude_capabilities(), direct(), finance(), number(), percent(), price(), public() (+4 more)
+
+### Community 50 - "model_knowledge.py"
+Cohesion: 0.16
+Nodes (9): commands(), entry(), index(), public(), read(), sources(), update(), commands() (+1 more)
+
+### Community 51 - "decision"
+Cohesion: 0.06
+Nodes (38): Инженерные методы Handmade, Как вести инженерные работы, Как поручить оценку архитектуры, Независимая проверка, Основание для подбора, Передача игровой механики, Подбор, Проверка исправления (+30 more)
+
+### Community 53 - "adapter_catalog.py"
+Cohesion: 0.31
+Nodes (8): commands(), discover(), entry(), load(), manage(), metadata(), path_for(), commands()
+
+### Community 54 - "service_score.py"
+Cohesion: 0.11
+Nodes (5): WorkshopTests, compare(), expenses(), grade(), load()
+
+### Community 55 - "manifest.json"
+Cohesion: 0.15
+Nodes (12): admission.txt, calls.json, financial_controller-trial.txt, financial_controller.txt, orders.json, pricing_analyst-trial.txt, pricing_analyst.txt, protocol.md (+4 more)
+
+### Community 56 - "Как подготовить подбор"
+Cohesion: 0.25
+Nodes (8): 2. Кадровая служба находит доступные модели, 4. Служба получает разрешение и сравнивает варианты, 5. Служба объясняет выбор и оформляет назначения, 6. Ведущий сверяет расходы, Где посмотреть обоснование и расходы, Как кадровая служба выбирает модели для команды, Как подготовить подбор, proposals()
+
+### Community 57 - "layout.c"
+Cohesion: 0.19
+Nodes (10): arrays_call(), arrays_tag(), main(), now_ns(), rows_call(), rows_tag(), twice(), Выбор процедур в комплекте для чата (+2 more)
+
+### Community 60 - "JEBIGA Core 0.28.0"
+Cohesion: 0.14
+Nodes (14): JEBIGA Core 0.28.0, Выпуски ролей, Модуль управления, Обзор моделей, Подключение готовой команды, Предыдущие установки, Продолжение задачи, Сборка команды в проекте (+6 more)
+
+### Community 62 - "TestShortlist"
+Cohesion: 0.14
+Nodes (10): Как добавить методологию, 3. Служба закрепляет тарифы и контрольные случаи, Очередь проб, Как получить инструкцию, Как указать назначение источника, output(), observed(), prepare() (+2 more)
+
+### Community 64 - "workspace.py"
+Cohesion: 0.15
+Nodes (26): Выполнение, alert(), publish(), received(), analyse(), Basis, commands(), database() (+18 more)
+
+### Community 65 - "build_release.py"
+Cohesion: 0.24
+Nodes (12): archive(), build(), build_adapter(), build_agent(), build_catalog(), build_chat(), build_components(), build_core() (+4 more)
+
+### Community 66 - "Работа с JEBIGA"
+Cohesion: 0.10
+Nodes (21): Агенты Codex, Выбор установки, Доступные модели, Интервью, Интервью прежних версий, Как аналитик проверяет полноту интервью, Как команда проверяет факты, Как контролировать бюджет (+13 more)
+
+### Community 67 - "method_sources.py"
+Cohesion: 0.15
+Nodes (9): Document, fetch(), fingerprint(), main(), NoRedirect, refresh(), report(), run() (+1 more)
+
+### Community 68 - "knowledge.py"
+Cohesion: 0.23
+Nodes (22): append(), history(), accept(), exam(), examine(), pending(), process(), run() (+14 more)
+
+### Community 69 - "FinanceScoreTests"
 Cohesion: 0.22
 Nodes (3): FinanceScoreTests, independent(), part()
 
-### Community 74 - "Benchmarks"
+### Community 71 - "recruiting"
+Cohesion: 0.07
+Nodes (28): procurement, publishing, Проверка готового документа, Презентация для внешней аудитории, Структура документа для принятия решения, Проверка чисел и шкал на диаграмме, recruiting, Проверка устойчивости агентной сущности (+20 more)
+
+### Community 72 - "__init__.py"
 Cohesion: 0.13
-Nodes (10): Как закрыть независимую проверку, Как получить недостающую экспертизу, Как поступить по результатам подбора, Как указать область поиска, От задания к составу, Подбор нескольких сотрудников, Benchmarks, read() (+2 more)
+Nodes (27): api(), Протокол адаптера, load(), install(), prepare(), proposal(), run(), before_brief() (+19 more)
 
-### Community 81 - "ServiceReviewTests"
-Cohesion: 0.50
-Nodes (4): ServiceReviewTests, evaluate(), impact(), recommend()
-
-### Community 82 - "interface"
-Cohesion: 0.29
-Nodes (6): interface, default_prompt, display_name, short_description, policy, allow_implicit_invocation
-
-### Community 83 - "subprocess"
-Cohesion: 0.12
-Nodes (10): handle(), handle(), invoke(), handle(), settings(), experiment(), independent(), add_catalog() (+2 more)
-
-### Community 88 - "Работа с JEBIGA"
-Cohesion: 0.10
-Nodes (20): Агенты Codex, Выбор установки, Интервью, Интервью прежних версий, Как аналитик проверяет полноту интервью, Как команда проверяет факты, Как контролировать бюджет, Как начать и продолжить задачу (+12 more)
-
-### Community 89 - "method_sources.py"
-Cohesion: 0.10
-Nodes (11): Document, fetch(), fingerprint(), main(), NoRedirect, refresh(), report(), run() (+3 more)
-
-### Community 90 - "Источники методик JEBIGA"
+### Community 75 - "Источники методик JEBIGA"
 Cohesion: 0.11
 Nodes (18): DevOps и надёжность, Архитектура программных систем, Базы данных, Игры для телефонов, Инженерные методы Handmade, Интервью, Источники методик JEBIGA, Кадровая служба (+10 more)
 
-### Community 92 - "Как подготовить подбор"
-Cohesion: 0.13
-Nodes (15): Как добавить методологию, 2. Кадровая служба находит доступные модели, 3. Служба закрепляет тарифы и контрольные случаи, 4. Служба получает разрешение и сравнивает варианты, 5. Служба объясняет выбор и оформляет назначения, 6. Ведущий сверяет расходы, Где посмотреть обоснование и расходы, Как кадровая служба выбирает модели для команды (+7 more)
+### Community 79 - "interface"
+Cohesion: 0.29
+Nodes (6): interface, default_prompt, display_name, short_description, policy, allow_implicit_invocation
 
-### Community 95 - "architecture.md"
-Cohesion: 0.14
-Nodes (10): Гексагональная архитектура. Порты и адаптеры, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+2 more)
+### Community 80 - "re"
+Cohesion: 0.17
+Nodes (17): preview(), review_result(), calculation(), number(), calculations(), directive(), document(), equations() (+9 more)
 
-### Community 96 - "project_trial.py"
-Cohesion: 0.27
-Nodes (9): view(), compact(), digest(), main(), manifest(), observe(), schema(), session() (+1 more)
-
-### Community 97 - "Кадровая служба команды"
-Cohesion: 0.09
-Nodes (24): 1. Зафиксировать выбор до испытания, 2. Записать первую приёмку, 3. Проверить отчёт, Актуальность, Возврат и снятие экспертизы, Запрос на подбор, Заявка и решение, Изменение полномочий (+16 more)
-
-### Community 98 - "marketing"
+### Community 84 - "marketing"
 Cohesion: 0.08
 Nodes (24): marketing, A/B-тест маркетинговой гипотезы, ББЧ. Быстрее, больше, чаще, Голубой океан. Создание нового спроса, Карта закупочного центра B2B, Дискретный выбор предложений (CBC), Сегментация клиентской базы RFM, Проверка прогноза спроса на прошлых периодах (+16 more)
 
-### Community 99 - "TestService"
-Cohesion: 0.33
-Nodes (3): proposal(), TestService, next_version()
+### Community 88 - "connections.py"
+Cohesion: 0.19
+Nodes (16): builtin(), credential_state(), discover(), environment(), get_key(), local_models(), matches(), providers() (+8 more)
 
-### Community 100 - "Как работает JEBIGA"
-Cohesion: 0.14
-Nodes (14): Architecture & Design, Cross-functional services, Engineering, Product & Business, Quality & Documentation, Как работает JEBIGA, Как развивается JEBIGA, Команда для задачи (+6 more)
+### Community 90 - "Как проверить опыт"
+Cohesion: 0.40
+Nodes (5): Как проверить опыт, Как провести новый опыт с Codex, Откуда берётся правильный ответ, Повторный расчёт без обращения к модели, Почему проверяем ещё раз
 
-### Community 101 - "decision"
-Cohesion: 0.12
-Nodes (20): Если основание изменилось, Исполнение, Проверка при сдаче, Проверка улучшений, Расчёты и поручения, Сборка, Согласование, Управление проектом (+12 more)
+### Community 92 - "Как включить сверку"
+Cohesion: 0.18
+Nodes (11): Как включить сверку, Как команда обновляет методики, Как поручить разбор специалистам, Как проверить изменение вручную, Как проверить несколько проектов, Как проверить сотрудников, Что поручить в чате, Как выбрать методику (+3 more)
 
-### Community 102 - "Выбор объектного паттерна по причине изменения"
-Cohesion: 0.15
-Nodes (13): Выбор объектного паттерна по причине изменения, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Поведенческие, Порождающие, Порядок работы (+5 more)
+### Community 93 - "Benchmarks"
+Cohesion: 0.18
+Nodes (5): От задания к составу, Benchmarks, read(), marketing(), table()
 
-### Community 103 - "Системный архитектор"
-Cohesion: 0.15
-Nodes (13): Взаимодействие и отказы, Высокая нагрузка и распределённые данные, Границы программы и данных, Как выбрать границу системы, Как команда выбирает способ работы, Как показать и сохранить решение, Как проверить DRY, Методы проектирования и оценки (+5 more)
-
-### Community 104 - "Game Development. Разработка игр"
-Cohesion: 0.15
-Nodes (13): Game Development. Разработка игр, Аналитика, монетизация и выпуск, Игровой дизайн и производство, Как выбрать движок, Как меняется состав команды, Как передают результат, Какие проверки можно подключить дополнительно, На чём основаны процедуры (+5 more)
-
-### Community 105 - "agent_brief"
+### Community 94 - "agent_brief"
 Cohesion: 0.21
 Nodes (22): agent_brief(), method_for(), interview, assumption_mapping, critical_incident, decision_tables, event_storming, example_mapping (+14 more)
 
-### Community 106 - "Разработка JEBIGA"
-Cohesion: 0.09
-Nodes (14): Как выбрать методику, Испытания аналитика, Как добавить команду, Как добавить экспертизу, Как пополнить каталог, Локальные хуки Git, Проверка автора коммитов, Проверка источников методик (+6 more)
-
-### Community 107 - "Маркетинг и управление продажами"
-Cohesion: 0.17
-Nodes (12): Границы каталога, Исследование рынка и конкурентная стратегия, Как команда выбирает методику, Как подключить методики, Как проверить источники, Каналы, территории и условия сделки, Клиенты, сделки и работа отдела продаж, Маркетинг и управление продажами (+4 more)
-
-### Community 108 - "Разделение стоимости вызова и размещения данных"
-Cohesion: 0.20
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 109 - "Пересечение двух выпуклых фигур в один момент"
-Cohesion: 0.20
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Пересечение двух выпуклых фигур в один момент, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 110 - "Повтор ввода из снимка состояния"
-Cohesion: 0.20
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Повтор ввода из снимка состояния, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 111 - "Поиск дефектов движения через штатный ввод"
-Cohesion: 0.20
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Поиск дефектов движения через штатный ввод, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 112 - "Android. Установка и обновление поставляемой сборки"
-Cohesion: 0.18
-Nodes (10): Android. Установка и обновление поставляемой сборки, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 113 - "Доступность игровых сигналов"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Доступность игровых сигналов, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 114 - "Показ рекламы между попытками"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Показ рекламы между попытками, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 115 - "Анимация, контакт и пропуск кадров"
-Cohesion: 0.18
-Nodes (10): Анимация, контакт и пропуск кадров, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 116 - "Арт-дирекция и иерархия кадра"
-Cohesion: 0.18
-Nodes (10): Арт-дирекция и иерархия кадра, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 117 - "Доставка ресурсов и пиковая память"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Доставка ресурсов и пиковая память, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 118 - "Задержка звука и синхронизация контакта"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Задержка звука и синхронизация контакта, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 119 - "Кривая сложности и доступное время реакции"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Кривая сложности и доступное время реакции, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 120 - "Слепой плейтест без помощи автора"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 121 - "Реализация согласованных правил и контрольные случаи"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 122 - "Камера, перекрытия и окно видимости"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Камера, перекрытия и окно видимости, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 123 - "Осмысленный выбор и доминирующие действия"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Осмысленный выбор и доминирующие действия, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 124 - "Предельная ценность улучшений"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Предельная ценность улучшений, Пример (+2 more)
-
-### Community 125 - "Деформация сетки и совпадение с поверхностью контакта"
-Cohesion: 0.18
-Nodes (10): Границы применения, Деформация сетки и совпадение с поверхностью контакта, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 126 - "Устройства и покрытие конфигураций"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 127 - "Сравнение Unity, Godot и Unreal Engine на одной сцене"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 128 - "Состав предложения и срок действия права"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 129 - "Контракт игровых событий и контроль потерь"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Контракт игровых событий и контроль потерь, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 130 - "Исследовательская сессия и минимизация игрового дефекта"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Исследовательская сессия и минимизация игрового дефекта, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 131 - "Петли обратной связи и устойчивость экономики игры"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Петли обратной связи и устойчивость экономики игры, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 132 - "Синтез плейтестов и проверка объяснений"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 133 - "Ритм вывода и бюджет кадра"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 134 - "Воронки и удержание по когортам"
-Cohesion: 0.18
-Nodes (10): Воронки и удержание по когортам, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 135 - "Стоимость частиц в серии событий"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 136 - "Визуальная реакция на событие"
-Cohesion: 0.18
-Nodes (10): Визуальная реакция на событие, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 137 - "Зоны досягаемости и перекрытие пальцем"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Зоны досягаемости и перекрытие пальцем, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 138 - "Godot и GDScript. Сцена, сигналы и пауза"
-Cohesion: 0.18
-Nodes (10): Godot и GDScript. Сцена, сигналы и пауза, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 139 - "Динамическая геометрия и владение буферами"
-Cohesion: 0.18
-Nodes (10): Границы применения, Динамическая геометрия и владение буферами, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 140 - "Материал и читаемость на мобильном экране"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Материал и читаемость на мобильном экране, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 141 - "Доставка касаний и владение жестом"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Доставка касаний и владение жестом, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 142 - "Системные прерывания на реальном устройстве"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 143 - "Метаморфные проверки траектории"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Метаморфные проверки траектории, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 144 - "Компоновка экрана и доступность управления"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Компоновка экрана и доступность управления, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 145 - "Прерывание, фон и восстановление попытки"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Прерывание, фон и восстановление попытки, Пример (+2 more)
-
-### Community 146 - "Страница игры в магазине и соответствие сборке"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 147 - "Контекст перевода и проверка локализации"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Контекст перевода и проверка локализации, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 148 - "MDA. От правила к поведению игрока"
-Cohesion: 0.18
-Nodes (10): MDA. От правила к поведению игрока, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 149 - "Варианты шейдера и запасной материал"
-Cohesion: 0.18
-Nodes (10): Варианты шейдера и запасной материал, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 150 - "Подготовка модели к импорту и смене детализации"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Подготовка модели к импорту и смене детализации, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 151 - "Приоритет сигналов и маскирование"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Приоритет сигналов и маскирование (+2 more)
-
-### Community 152 - "Цена рекламной паузы и разовое отключение"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 153 - "Отскок в системе движущейся поверхности"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Отскок в системе движущейся поверхности, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 154 - "Мотивация и ощущение мастерства"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Мотивация и ощущение мастерства, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 155 - "Первая партия без подсказок ведущего"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Первая партия без подсказок ведущего, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 156 - "Независимый эталон игровой физики"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Независимый эталон игровой физики, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 157 - "Заполнение экрана и стоимость прозрачности"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Заполнение экрана и стоимость прозрачности, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 158 - "Независимое сравнение производительности сборок"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Независимое сравнение производительности сборок, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 159 - "Фиксированный шаг и отставание симуляции"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 160 - "Поток производства и цена переделки"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Поток производства и цена переделки, Пример (+2 more)
-
-### Community 161 - "Жизненный цикл внешнего игрового расширения"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Жизненный цикл внешнего игрового расширения, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 162 - "Поддержка силы нажатия и равноценное управление"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Поддержка силы нажатия и равноценное управление, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 163 - "Быстрый прототип и цена проверки гипотезы"
-Cohesion: 0.18
-Nodes (10): Быстрый прототип и цена проверки гипотезы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 164 - "Разовая покупка и восстановление права"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 165 - "Случайность и серии неблагоприятных исходов"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 166 - "Достижимость в процедурно изменяемой игре"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Достижимость в процедурно изменяемой игре, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 167 - "TDD для игровых переходов"
-Cohesion: 0.18
-Nodes (10): TDD для игровых переходов, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 168 - "Воспроизведение партии и поиск первого расхождения"
-Cohesion: 0.18
-Nodes (10): Воспроизведение партии и поиск первого расхождения, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 169 - "Повторяемость серверной игровой операции"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Повторяемость серверной игровой операции, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 170 - "Поэтапный выпуск и остановка распространения"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Поэтапный выпуск и остановка распространения, Пример (+2 more)
-
-### Community 171 - "Состояния раунда и порядок событий"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 172 - "Архитектура игрового такта и границы подсистем"
-Cohesion: 0.18
-Nodes (10): Архитектура игрового такта и границы подсистем, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 173 - "Конфликт локального и удалённого сохранения"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Конфликт локального и удалённого сохранения, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 174 - "Рейтинг и повторная отправка результата"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 175 - "Варианты силуэта и читаемость формы"
-Cohesion: 0.18
-Nodes (10): Варианты силуэта и читаемость формы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 176 - "Вертикальный срез и решение о производстве"
-Cohesion: 0.18
-Nodes (10): Вертикальный срез и решение о производстве, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 177 - "Длительная партия и рост удерживаемых ресурсов"
-Cohesion: 0.18
-Nodes (10): Границы применения, Длительная партия и рост удерживаемых ресурсов, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 178 - "Игровая спецификация GDD и изменение правил"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Игровая спецификация GDD и изменение правил, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 179 - "Генерация последовательностей и сокращение сбоя"
-Cohesion: 0.18
-Nodes (10): Генерация последовательностей и сокращение сбоя, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 180 - "Сравнение вариантов страницы магазина"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 181 - "Раскадровка игрового события"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 182 - "Воспроизводимость художественного стиля"
-Cohesion: 0.18
-Nodes (10): Воспроизводимость художественного стиля, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 183 - "Деформируемая поверхность и история попаданий"
-Cohesion: 0.18
-Nodes (10): Границы применения, Деформируемая поверхность и история попаданий, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 184 - "Поиск контактов в подвижной сцене"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Поиск контактов в подвижной сцене, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 185 - "Длительная нагрузка и устойчивое качество"
-Cohesion: 0.18
-Nodes (10): Границы применения, Длительная нагрузка и устойчивое качество, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 186 - "Передача ввода в движок"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Передача ввода в движок, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 187 - "Таблицы решений и переходы игровой механики"
-Cohesion: 0.18
-Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
-
-### Community 188 - "Unity и C#. Доставка команды в фиксированный такт"
-Cohesion: 0.18
-Nodes (10): Unity и C#. Доставка команды в фиксированный такт, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 189 - "Unreal Engine и C++. Группы обновления и контексты ввода"
-Cohesion: 0.18
-Nodes (10): Unreal Engine и C++. Группы обновления и контексты ввода, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 190 - "iOS. Архив, возможности и тестовая поставка"
-Cohesion: 0.18
-Nodes (10): iOS. Архив, возможности и тестовая поставка, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
-
-### Community 191 - "Методологии"
-Cohesion: 0.18
-Nodes (11): Как добавить методологию, Как менеджер обосновывает выбор, Как проверить выбор в JEBIGA, Как проверить работу менеджера, Как разбить работу на этапы, Как распределить работу и избежать очередей, Как улучшить процесс и сохранить качество, Как управлять несколькими проектами (+3 more)
-
-### Community 192 - "Как вести инженерные работы"
-Cohesion: 0.20
-Nodes (10): Инженерные методы Handmade, Как вести инженерные работы, Как поручить оценку архитектуры, Независимая проверка, Основание для подбора, Передача игровой механики, Подбор, Проверка исправления (+2 more)
-
-### Community 193 - "ADR-0004. Управление ресурсами, стоимостью и бюджетом проекта"
-Cohesion: 0.20
-Nodes (10): ADR-0004. Управление ресурсами, стоимостью и бюджетом проекта, Действия при дефиците, Как получить первую оценку, Контрольные случаи, Модель ресурсов, Ответственность, Порядок подбора и выдачи задания, Причина (+2 more)
-
-### Community 194 - "ADR-0007. Выбор подключения и доступ к ключам API"
-Cohesion: 0.40
-Nodes (5): ADR-0007. Выбор подключения и доступ к ключам API, Адаптеры проекта, Последствия, Причина, Решение
-
-### Community 195 - "0023-staff-effectiveness.md"
-Cohesion: 0.07
-Nodes (24): ADR-0023. Оценка решений кадровой службы, Последствия, Причина, Решение, ADR-0026. Когда можно использовать прежние оценки, Как действовать при изменениях, Примеры, Причина (+16 more)
-
-### Community 196 - "timeline"
-Cohesion: 0.17
-Nodes (10): Зачем нужна контрольная программа, Как проверить опыт, Как провести новый опыт с Codex, Как устроены задания, Откуда берётся правильный ответ, Повторный расчёт без обращения к модели, Почему проверяем ещё раз, simple() (+2 more)
-
-### Community 197 - "DDD. Инварианты и границы агрегата"
-Cohesion: 0.20
-Nodes (9): DDD. Инварианты и границы агрегата, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 198 - "ADR. Запись и пересмотр архитектурного решения"
-Cohesion: 0.20
-Nodes (9): ADR. Запись и пересмотр архитектурного решения, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 199 - "ATAM. Оценка архитектурных компромиссов"
-Cohesion: 0.20
-Nodes (9): ATAM. Оценка архитектурных компромиссов, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 200 - "ADD 2.0. Проектирование по атрибутам качества"
-Cohesion: 0.20
-Nodes (9): ADD 2.0. Проектирование по атрибутам качества, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 201 - "Cache-Aside. Давность и обновление данных"
-Cohesion: 0.20
-Nodes (9): Cache-Aside. Давность и обновление данных, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 202 - "CBAM. Экономическая оценка архитектурных вариантов"
-Cohesion: 0.20
-Nodes (9): CBAM. Экономическая оценка архитектурных вариантов, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 203 - "Конкурентные записи. Инвариант и граница транзакции"
-Cohesion: 0.20
-Nodes (9): Границы применения, Дополнительные источники, Конкурентные записи. Инвариант и граница транзакции, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 204 - "C4. Приложения и хранилища"
-Cohesion: 0.20
-Nodes (9): C4. Приложения и хранилища, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 205 - "C4. Системный контекст"
-Cohesion: 0.20
-Nodes (9): C4. Системный контекст, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 206 - "C4. Размещение и общие отказы"
-Cohesion: 0.20
-Nodes (9): C4. Размещение и общие отказы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 207 - "Производные данные. Журнал изменений и восстановление представления"
-Cohesion: 0.20
-Nodes (9): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации, Производные данные. Журнал изменений и восстановление представления (+1 more)
-
-### Community 208 - "DDD. Карта предметных контекстов"
-Cohesion: 0.20
-Nodes (9): DDD. Карта предметных контекстов, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 209 - "Event Sourcing. Восстановление состояния из событий"
-Cohesion: 0.20
-Nodes (9): Event Sourcing. Восстановление состояния из событий, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 210 - "Bulkhead. Изоляция отказов по ресурсам"
-Cohesion: 0.20
-Nodes (9): Bulkhead. Изоляция отказов по ресурсам, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 211 - "Strangler Fig. Постепенная замена системы"
-Cohesion: 0.20
-Nodes (9): Strangler Fig. Постепенная замена системы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 212 - "C4. Динамическая схема"
-Cohesion: 0.20
-Nodes (9): C4. Динамическая схема, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 213 - "DRY. Один источник правила и проверка его копий"
-Cohesion: 0.20
-Nodes (9): DRY. Один источник правила и проверка его копий, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 214 - "Монолит. От простого приложения к проверяемым границам модулей"
-Cohesion: 0.20
-Nodes (9): Границы применения, Дополнительные источники, Монолит. От простого приложения к проверяемым границам модулей, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 215 - "management_methods"
+### Community 95 - "architecture.md"
+Cohesion: 0.11
+Nodes (14): Гексагональная архитектура. Порты и адаптеры, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+6 more)
+
+### Community 96 - "Кадровая служба команды"
+Cohesion: 0.14
+Nodes (17): Актуальность, Возврат и снятие экспертизы, Запрос на подбор, Заявка и решение, Изменение полномочий, Кадровая служба команды, Как закрыть независимую проверку, Как получить недостающую экспертизу (+9 more)
+
+### Community 97 - "Как работает JEBIGA"
+Cohesion: 0.14
+Nodes (14): Architecture & Design, Cross-functional services, Engineering, Product & Business, Quality & Documentation, Как работает JEBIGA, Как развивается JEBIGA, Команда для задачи (+6 more)
+
+### Community 98 - "management_methods"
 Cohesion: 0.09
 Nodes (23): leadership, management_methods, Agile, Hybrid, Kaizen, Kanban, Lean, Lean Six Sigma (+15 more)
 
-### Community 216 - "QAW. Семинар по атрибутам качества"
-Cohesion: 0.20
-Nodes (9): QAW. Семинар по атрибутам качества, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+### Community 99 - "Выбор объектного паттерна по причине изменения"
+Cohesion: 0.15
+Nodes (13): Выбор объектного паттерна по причине изменения, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Поведенческие, Порождающие, Порядок работы (+5 more)
 
-### Community 217 - "Репликация. Подтверждение записи и свежесть чтения"
-Cohesion: 0.20
-Nodes (9): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации, Результат (+1 more)
+### Community 100 - "Системный архитектор"
+Cohesion: 0.15
+Nodes (13): Взаимодействие и отказы, Высокая нагрузка и распределённые данные, Границы программы и данных, Как выбрать границу системы, Как команда выбирает способ работы, Как показать и сохранить решение, Как проверить DRY, Методы проектирования и оценки (+5 more)
 
-### Community 218 - "Тайм-ауты, повторы и размыкание цепи"
-Cohesion: 0.20
-Nodes (9): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации, Результат (+1 more)
+### Community 101 - "Game Development. Разработка игр"
+Cohesion: 0.15
+Nodes (13): Game Development. Разработка игр, Аналитика, монетизация и выпуск, Игровой дизайн и производство, Как выбрать движок, Как меняется состав команды, Как передают результат, Какие проверки можно подключить дополнительно, На чём основаны процедуры (+5 more)
 
-### Community 219 - "Saga. Завершение распределённой операции"
-Cohesion: 0.20
-Nodes (9): Saga. Завершение распределённой операции, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+### Community 102 - "Маркетинг и управление продажами"
+Cohesion: 0.17
+Nodes (12): Границы каталога, Исследование рынка и конкурентная стратегия, Как команда выбирает методику, Как подключить методики, Как проверить источники, Каналы, территории и условия сделки, Клиенты, сделки и работа отдела продаж, Маркетинг и управление продажами (+4 more)
 
-### Community 220 - "Антикоррупционный слой. Перевод между моделями"
+### Community 103 - "Как собрать документы проекта"
 Cohesion: 0.20
-Nodes (9): Антикоррупционный слой. Перевод между моделями, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+Nodes (11): Как добавить свой формат, Как задать главы, Как подключить издательскую службу, Как получить документ, Как проверить выпуск перед передачей, Как собрать документы проекта, Как согласовать главу, Передача в работу (+3 more)
 
-### Community 221 - "Микросервисы. Проверка автономности и цены разделения"
-Cohesion: 0.20
-Nodes (9): Границы применения, Дополнительные источники, Микросервисы. Проверка автономности и цены разделения, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+### Community 104 - "vault.py"
+Cohesion: 0.15
+Nodes (13): backend(), prompt(), read(), store_key(), window(), Где хранится состав, Как выбрать части сценария, Как добавить свою часть сценария (+5 more)
 
-### Community 222 - "Границы выпуска. Монолит, модули или микросервисы"
-Cohesion: 0.20
-Nodes (9): Границы выпуска. Монолит, модули или микросервисы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
-
-### Community 223 - "Смена владельца записи. Защита от запоздавшей команды"
-Cohesion: 0.20
-Nodes (9): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации, Результат (+1 more)
-
-### Community 224 - "Когда выделять общее правило в коде"
+### Community 105 - "Когда выделять общее правило в коде"
 Cohesion: 0.20
 Nodes (10): Границы применения, Дополнительные источники, Когда выделять общее правило в коде, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
 
-### Community 225 - "Лучшее время участка и задержка всей операции"
+### Community 106 - "Разделение стоимости вызова и размещения данных"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 107 - "Повтор ввода из снимка состояния"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Повтор ввода из снимка состояния, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 108 - "Поиск дефектов движения через штатный ввод"
+Cohesion: 0.07
+Nodes (24): Где сохранить ключ, Как подключить модель сотруднику, Назначение и допуск, Перед началом, Тестировщик на DeepSeek, Технический писатель на Grok, Границы применения, Дополнительные источники (+16 more)
+
+### Community 109 - "Android. Установка и обновление поставляемой сборки"
+Cohesion: 0.18
+Nodes (10): Android. Установка и обновление поставляемой сборки, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 110 - "Доступность игровых сигналов"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Доступность игровых сигналов, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 111 - "Показ рекламы между попытками"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Показ рекламы между попытками, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 112 - "Анимация, контакт и пропуск кадров"
+Cohesion: 0.18
+Nodes (10): Анимация, контакт и пропуск кадров, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 113 - "Арт-дирекция и иерархия кадра"
+Cohesion: 0.18
+Nodes (10): Арт-дирекция и иерархия кадра, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 114 - "Доставка ресурсов и пиковая память"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Доставка ресурсов и пиковая память, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 115 - "Задержка звука и синхронизация контакта"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Задержка звука и синхронизация контакта, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 116 - "Кривая сложности и доступное время реакции"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Кривая сложности и доступное время реакции, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 117 - "Слепой плейтест без помощи автора"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 118 - "Реализация согласованных правил и контрольные случаи"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 119 - "Камера, перекрытия и окно видимости"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Камера, перекрытия и окно видимости, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 120 - "Осмысленный выбор и доминирующие действия"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Осмысленный выбор и доминирующие действия, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 121 - "Предельная ценность улучшений"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Предельная ценность улучшений, Пример (+2 more)
+
+### Community 122 - "Деформация сетки и совпадение с поверхностью контакта"
+Cohesion: 0.18
+Nodes (10): Границы применения, Деформация сетки и совпадение с поверхностью контакта, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 123 - "Устройства и покрытие конфигураций"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 124 - "Сравнение Unity, Godot и Unreal Engine на одной сцене"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 125 - "Состав предложения и срок действия права"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 126 - "Контракт игровых событий и контроль потерь"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Контракт игровых событий и контроль потерь, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 127 - "Исследовательская сессия и минимизация игрового дефекта"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Исследовательская сессия и минимизация игрового дефекта, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 128 - "Петли обратной связи и устойчивость экономики игры"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Петли обратной связи и устойчивость экономики игры, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 129 - "Синтез плейтестов и проверка объяснений"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 130 - "Ритм вывода и бюджет кадра"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 131 - "Воронки и удержание по когортам"
+Cohesion: 0.18
+Nodes (10): Воронки и удержание по когортам, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 132 - "Стоимость частиц в серии событий"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 133 - "Визуальная реакция на событие"
+Cohesion: 0.18
+Nodes (10): Визуальная реакция на событие, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 134 - "Зоны досягаемости и перекрытие пальцем"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Зоны досягаемости и перекрытие пальцем, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 135 - "Godot и GDScript. Сцена, сигналы и пауза"
+Cohesion: 0.18
+Nodes (10): Godot и GDScript. Сцена, сигналы и пауза, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 136 - "Динамическая геометрия и владение буферами"
+Cohesion: 0.18
+Nodes (10): Границы применения, Динамическая геометрия и владение буферами, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 137 - "Материал и читаемость на мобильном экране"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Материал и читаемость на мобильном экране, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 138 - "Доставка касаний и владение жестом"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Доставка касаний и владение жестом, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 139 - "Системные прерывания на реальном устройстве"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 140 - "Метаморфные проверки траектории"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Метаморфные проверки траектории, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 141 - "Компоновка экрана и доступность управления"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Компоновка экрана и доступность управления, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 142 - "Прерывание, фон и восстановление попытки"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Прерывание, фон и восстановление попытки, Пример (+2 more)
+
+### Community 143 - "Страница игры в магазине и соответствие сборке"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 144 - "Контекст перевода и проверка локализации"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Контекст перевода и проверка локализации, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 145 - "MDA. От правила к поведению игрока"
+Cohesion: 0.18
+Nodes (10): MDA. От правила к поведению игрока, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 146 - "Варианты шейдера и запасной материал"
+Cohesion: 0.18
+Nodes (10): Варианты шейдера и запасной материал, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 147 - "Подготовка модели к импорту и смене детализации"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Подготовка модели к импорту и смене детализации, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 148 - "Приоритет сигналов и маскирование"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Приоритет сигналов и маскирование (+2 more)
+
+### Community 149 - "Цена рекламной паузы и разовое отключение"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 150 - "Отскок в системе движущейся поверхности"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Отскок в системе движущейся поверхности, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 151 - "Мотивация и ощущение мастерства"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Мотивация и ощущение мастерства, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 152 - "Первая партия без подсказок ведущего"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Первая партия без подсказок ведущего, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 153 - "Независимый эталон игровой физики"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Независимый эталон игровой физики, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 154 - "Заполнение экрана и стоимость прозрачности"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Заполнение экрана и стоимость прозрачности, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 155 - "Независимое сравнение производительности сборок"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Независимое сравнение производительности сборок, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 156 - "Фиксированный шаг и отставание симуляции"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 157 - "Поток производства и цена переделки"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Поток производства и цена переделки, Пример (+2 more)
+
+### Community 158 - "Жизненный цикл внешнего игрового расширения"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Жизненный цикл внешнего игрового расширения, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 159 - "Поддержка силы нажатия и равноценное управление"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Поддержка силы нажатия и равноценное управление, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 160 - "Быстрый прототип и цена проверки гипотезы"
+Cohesion: 0.18
+Nodes (10): Быстрый прототип и цена проверки гипотезы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 161 - "Разовая покупка и восстановление права"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 162 - "Случайность и серии неблагоприятных исходов"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 163 - "Достижимость в процедурно изменяемой игре"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Достижимость в процедурно изменяемой игре, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 164 - "TDD для игровых переходов"
+Cohesion: 0.18
+Nodes (10): TDD для игровых переходов, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 165 - "Воспроизведение партии и поиск первого расхождения"
+Cohesion: 0.18
+Nodes (10): Воспроизведение партии и поиск первого расхождения, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 166 - "Повторяемость серверной игровой операции"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Повторяемость серверной игровой операции, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 167 - "Поэтапный выпуск и остановка распространения"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Поэтапный выпуск и остановка распространения, Пример (+2 more)
+
+### Community 168 - "Состояния раунда и порядок событий"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 169 - "Архитектура игрового такта и границы подсистем"
+Cohesion: 0.18
+Nodes (10): Архитектура игрового такта и границы подсистем, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 170 - "Конфликт локального и удалённого сохранения"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Конфликт локального и удалённого сохранения, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 171 - "Рейтинг и повторная отправка результата"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 172 - "Варианты силуэта и читаемость формы"
+Cohesion: 0.18
+Nodes (10): Варианты силуэта и читаемость формы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 173 - "Вертикальный срез и решение о производстве"
+Cohesion: 0.18
+Nodes (10): Вертикальный срез и решение о производстве, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 174 - "Длительная партия и рост удерживаемых ресурсов"
+Cohesion: 0.18
+Nodes (10): Границы применения, Длительная партия и рост удерживаемых ресурсов, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 175 - "Игровая спецификация GDD и изменение правил"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Игровая спецификация GDD и изменение правил, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 176 - "Генерация последовательностей и сокращение сбоя"
+Cohesion: 0.18
+Nodes (10): Генерация последовательностей и сокращение сбоя, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 177 - "Сравнение вариантов страницы магазина"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 178 - "Раскадровка игрового события"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 179 - "Воспроизводимость художественного стиля"
+Cohesion: 0.18
+Nodes (10): Воспроизводимость художественного стиля, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 180 - "Деформируемая поверхность и история попаданий"
+Cohesion: 0.18
+Nodes (10): Границы применения, Деформируемая поверхность и история попаданий, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 181 - "Поиск контактов в подвижной сцене"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Поиск контактов в подвижной сцене, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 182 - "Длительная нагрузка и устойчивое качество"
+Cohesion: 0.18
+Nodes (10): Границы применения, Длительная нагрузка и устойчивое качество, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 183 - "Передача ввода в движок"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Передача ввода в движок, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 184 - "Таблицы решений и переходы игровой механики"
+Cohesion: 0.18
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример, Проверка квалификации (+2 more)
+
+### Community 185 - "Unity и C#. Доставка команды в фиксированный такт"
+Cohesion: 0.18
+Nodes (10): Unity и C#. Доставка команды в фиксированный такт, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 186 - "Unreal Engine и C++. Группы обновления и контексты ввода"
+Cohesion: 0.18
+Nodes (10): Unreal Engine и C++. Группы обновления и контексты ввода, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 187 - "iOS. Архив, возможности и тестовая поставка"
+Cohesion: 0.18
+Nodes (10): iOS. Архив, возможности и тестовая поставка, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 188 - "Методологии"
+Cohesion: 0.18
+Nodes (11): Как добавить методологию, Как менеджер обосновывает выбор, Как проверить выбор в JEBIGA, Как проверить работу менеджера, Как разбить работу на этапы, Как распределить работу и избежать очередей, Как улучшить процесс и сохранить качество, Как управлять несколькими проектами (+3 more)
+
+### Community 189 - "experience.py"
+Cohesion: 0.11
+Nodes (12): collect(), identity(), inform(), observed(), report(), reviews(), roots(), samples() (+4 more)
+
+### Community 190 - "ADR-0004. Управление ресурсами, стоимостью и бюджетом проекта"
 Cohesion: 0.20
+Nodes (10): ADR-0004. Управление ресурсами, стоимостью и бюджетом проекта, Действия при дефиците, Как получить первую оценку, Контрольные случаи, Модель ресурсов, Ответственность, Порядок подбора и выдачи задания, Причина (+2 more)
+
+### Community 191 - "DDD. Инварианты и границы агрегата"
+Cohesion: 0.20
+Nodes (9): DDD. Инварианты и границы агрегата, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 192 - "ADR. Запись и пересмотр архитектурного решения"
+Cohesion: 0.20
+Nodes (9): ADR. Запись и пересмотр архитектурного решения, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 193 - "ATAM. Оценка архитектурных компромиссов"
+Cohesion: 0.20
+Nodes (9): ATAM. Оценка архитектурных компромиссов, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 194 - "ADD 2.0. Проектирование по атрибутам качества"
+Cohesion: 0.20
+Nodes (9): ADD 2.0. Проектирование по атрибутам качества, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 195 - "Cache-Aside. Давность и обновление данных"
+Cohesion: 0.20
+Nodes (9): Cache-Aside. Давность и обновление данных, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 196 - "CBAM. Экономическая оценка архитектурных вариантов"
+Cohesion: 0.20
+Nodes (9): CBAM. Экономическая оценка архитектурных вариантов, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 197 - "Конкурентные записи. Инвариант и граница транзакции"
+Cohesion: 0.20
+Nodes (9): Границы применения, Дополнительные источники, Конкурентные записи. Инвариант и граница транзакции, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 198 - "C4. Приложения и хранилища"
+Cohesion: 0.20
+Nodes (9): C4. Приложения и хранилища, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 199 - "C4. Системный контекст"
+Cohesion: 0.20
+Nodes (9): C4. Системный контекст, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 200 - "C4. Размещение и общие отказы"
+Cohesion: 0.20
+Nodes (9): C4. Размещение и общие отказы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 201 - "Производные данные. Журнал изменений и восстановление представления"
+Cohesion: 0.20
+Nodes (9): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации, Производные данные. Журнал изменений и восстановление представления (+1 more)
+
+### Community 202 - "DDD. Карта предметных контекстов"
+Cohesion: 0.20
+Nodes (9): DDD. Карта предметных контекстов, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 203 - "Event Sourcing. Восстановление состояния из событий"
+Cohesion: 0.20
+Nodes (9): Event Sourcing. Восстановление состояния из событий, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 204 - "Bulkhead. Изоляция отказов по ресурсам"
+Cohesion: 0.20
+Nodes (9): Bulkhead. Изоляция отказов по ресурсам, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 205 - "Strangler Fig. Постепенная замена системы"
+Cohesion: 0.20
+Nodes (9): Strangler Fig. Постепенная замена системы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 206 - "C4. Динамическая схема"
+Cohesion: 0.20
+Nodes (9): C4. Динамическая схема, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 207 - "DRY. Один источник правила и проверка его копий"
+Cohesion: 0.20
+Nodes (9): DRY. Один источник правила и проверка его копий, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 208 - "Монолит. От простого приложения к проверяемым границам модулей"
+Cohesion: 0.20
+Nodes (9): Границы применения, Дополнительные источники, Монолит. От простого приложения к проверяемым границам модулей, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 209 - "QAW. Семинар по атрибутам качества"
+Cohesion: 0.20
+Nodes (9): QAW. Семинар по атрибутам качества, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 210 - "Репликация. Подтверждение записи и свежесть чтения"
+Cohesion: 0.20
+Nodes (9): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации, Результат (+1 more)
+
+### Community 211 - "Тайм-ауты, повторы и размыкание цепи"
+Cohesion: 0.20
+Nodes (9): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации, Результат (+1 more)
+
+### Community 212 - "Saga. Завершение распределённой операции"
+Cohesion: 0.20
+Nodes (9): Saga. Завершение распределённой операции, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 213 - "Антикоррупционный слой. Перевод между моделями"
+Cohesion: 0.20
+Nodes (9): Антикоррупционный слой. Перевод между моделями, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 214 - "Микросервисы. Проверка автономности и цены разделения"
+Cohesion: 0.20
+Nodes (9): Границы применения, Дополнительные источники, Микросервисы. Проверка автономности и цены разделения, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 215 - "Границы выпуска. Монолит, модули или микросервисы"
+Cohesion: 0.20
+Nodes (9): Границы выпуска. Монолит, модули или микросервисы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
+
+### Community 216 - "Смена владельца записи. Защита от запоздавшей команды"
+Cohesion: 0.20
+Nodes (9): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации, Результат (+1 more)
+
+### Community 217 - "Пересечение двух выпуклых фигур в один момент"
+Cohesion: 0.20
+Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Пересечение двух выпуклых фигур в один момент, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
+
+### Community 218 - "Лучшее время участка и задержка всей операции"
+Cohesion: 0.18
 Nodes (10): Границы применения, Дополнительные источники, Лучшее время участка и задержка всей операции, Независимая проверка, Ошибка, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
 
-### Community 226 - "Первый контакт и остаток шага"
-Cohesion: 0.18
+### Community 219 - "Первый контакт и остаток шага"
+Cohesion: 0.20
 Nodes (10): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Первый контакт и остаток шага, Подбор по материалам проекта, Порядок работы в JEBIGA, Пример (+2 more)
 
-### Community 227 - "Как подключить свой модуль правил"
-Cohesion: 0.20
-Nodes (10): Интерфейс 1, Как подключить документы, Как подключить независимый аудит, Как подключить свой модуль правил, Как проверить актуальность записи, Как проверить результат до записи, Как связать решение с памятью, Проверка в отдельном проекте (+2 more)
+### Community 220 - "Как подключить свой модуль правил"
+Cohesion: 0.18
+Nodes (11): Интерфейс 1, Как подключить документы, Как подключить независимый аудит, Как подключить свой модуль правил, Как потребовать согласование перед выдачей задания, Как проверить актуальность записи, Как проверить результат до записи, Как связать решение с памятью (+3 more)
 
-### Community 229 - "Как собрать документы проекта"
-Cohesion: 0.22
-Nodes (9): Как добавить свой формат, Как задать главы, Как подключить издательскую службу, Как получить документ, Как собрать документы проекта, Как согласовать главу, Передача в работу, Порядок работы (+1 more)
+### Community 221 - "Журнал изменений JEBIGA"
+Cohesion: 0.25
+Nodes (8): 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-25, 2026-12-26, 2026-12-29, Журнал изменений JEBIGA
 
-### Community 230 - "database"
-Cohesion: 0.10
-Nodes (21): database, Выбор порядка полей индекса, Конкурентная вставка по ключу, Оценка покрывающего индекса, Анализ плана выполнения, Проектирование ограничений целостности, Анализ уровней изоляции, Анализ взаимных блокировок (+13 more)
-
-### Community 231 - "ADR-0003. Модель компетенций и квалификационных требований"
+### Community 222 - "ADR-0003. Модель компетенций и квалификационных требований"
 Cohesion: 0.22
 Nodes (9): ADR-0003. Модель компетенций и квалификационных требований, Алгоритм подбора, Зависимости, Как получить требования из замысла, Причина, Решение, Совместимость и приёмка, Состав модели (+1 more)
 
-### Community 232 - "continuity/README.md"
-Cohesion: 0.39
-Nodes (4): Как это использовать, Помогает ли JEBIGA, когда условия проекта меняются, Что проверили, Что произошло после ответа
+### Community 223 - "Разработка JEBIGA"
+Cohesion: 0.22
+Nodes (9): Испытания аналитика, Как добавить команду, Как добавить экспертизу, Как пополнить каталог, Локальные хуки Git, Проверка автора коммитов, Проверка универсальности, Разработка JEBIGA (+1 more)
 
-### Community 233 - "NALSD. Расчёт мощности и проверка пределов системы"
+### Community 224 - "NALSD. Расчёт мощности и проверка пределов системы"
 Cohesion: 0.22
 Nodes (9): NALSD. Расчёт мощности и проверка пределов системы, Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
 
-### Community 234 - "Надёжная доставка. Outbox и идемпотентный получатель"
+### Community 225 - "proof"
+Cohesion: 0.19
+Nodes (17): current_file(), history(), impact(), is_manager(), joint(), match(), record(), review() (+9 more)
+
+### Community 226 - "Надёжная доставка. Outbox и идемпотентный получатель"
 Cohesion: 0.22
 Nodes (9): Границы применения, Дополнительные источники, Надёжная доставка. Outbox и идемпотентный получатель, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
 
-### Community 235 - "Защита от перегрузки и время разбора очереди"
+### Community 227 - "Защита от перегрузки и время разбора очереди"
 Cohesion: 0.22
 Nodes (9): Границы применения, Дополнительные источники, Защита от перегрузки и время разбора очереди, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации (+1 more)
 
-### Community 236 - "Шардинг. Ключ, перекос и перенос данных"
+### Community 228 - "Шардинг. Ключ, перекос и перенос данных"
 Cohesion: 0.22
 Nodes (9): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации, Результат (+1 more)
 
-### Community 237 - "Редкие медленные ответы и параллельные вызовы"
+### Community 229 - "Редкие медленные ответы и параллельные вызовы"
 Cohesion: 0.22
 Nodes (9): Границы применения, Дополнительные источники, Независимая проверка, Ошибка, Порядок работы, Пример, Проверка квалификации, Редкие медленные ответы и параллельные вызовы (+1 more)
 
-### Community 238 - "TestShortlist"
-Cohesion: 0.31
-Nodes (3): observed(), prepare(), TestShortlist
-
-### Community 239 - "Как создать и подключить свой адаптер"
-Cohesion: 0.25
-Nodes (8): Если подключение не работает, Как создать и подключить свой адаптер, Обновление и удаление, Подключение модели, Подключение своего API, Пробное задание, Создание, Установка
-
-### Community 240 - "Сотрудники проекта и назначения в команду"
+### Community 231 - "Сотрудники проекта и назначения в команду"
 Cohesion: 0.25
 Nodes (8): 1. Найдите сотрудника, 2. Зарегистрируйте профиль, 3. Назначьте сотрудника, 4. Проверьте квалификацию для задания, 5. Выдайте работу, Изменение профиля и завершение назначения, Несколько сотрудников одной роли, Сотрудники проекта и назначения в команду
 
-### Community 241 - "Справочник подключений JEBIGA"
+### Community 232 - "Реестр моделей и тарифов"
+Cohesion: 0.14
+Nodes (13): Как читать результат, Обновление и отключение, Одно подключение через OpenRouter, Первый запуск, Подбор команды и стоимость, Подключение из чата, Прямые подключения, Реестр моделей и тарифов (+5 more)
+
+### Community 233 - "Справочник подключений JEBIGA"
 Cohesion: 0.25
 Nodes (8): Как выполнить задание, Как подключить Ollama или Codex CLI, Как узнать, что доступно, Когда нужен ключ API, Проверка профиля, Режим рассуждений, Справочник подключений JEBIGA, Счётчики токенов
 
-### Community 242 - "Журнал изменений JEBIGA"
-Cohesion: 0.29
-Nodes (7): 2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-25, 2026-12-26, Журнал изменений JEBIGA
+### Community 234 - "ADR-0002. Управление составом команды и жизненным циклом компетенций"
+Cohesion: 0.25
+Nodes (8): ADR-0002. Управление составом команды и жизненным циклом компетенций, Жизненный цикл компетенции, Как служба выбирает решение, Последствия и границы, Причина, Приёмка, Проверка компетенции, Решение
 
-### Community 243 - "vault.py"
-Cohesion: 0.17
-Nodes (11): backend(), prompt(), read(), Где хранится состав, Как выбрать части сценария, Как добавить свою часть сценария, Как подключить отдельную методику, Как подключить управление (+3 more)
+### Community 235 - "ADR-0006. Независимость JEBIGA от модели и среды исполнения"
+Cohesion: 0.25
+Nodes (8): ADR-0006. Независимость JEBIGA от модели и среды исполнения, Два способа выдачи, Первые адаптеры, Причина, Проверка конфигурации, Проверка решения, Результаты и границы доверия, Решение
 
-### Community 244 - "brief"
-Cohesion: 0.06
-Nodes (35): Изменение состава, Правила формата, Пример команды из одного агента, Свои агенты, экспертизы и команды, Если основной чат работает в Claude или Codex, Как выполнить задание, Как сотрудник получает модель, Когда подключать модель к JEBIGA (+27 more)
-
-### Community 245 - "Что получилось на каждом этапе"
+### Community 236 - "Что получилось на каждом этапе"
 Cohesion: 0.25
 Nodes (8): Время и расход токенов, Все даты, До исполнения, Если условия изменились перед исполнением, Карты зависимостей, Сколько стоила проверка вторым сеансом, Технический контроль, Что получилось на каждом этапе
 
-### Community 246 - "Как проверить универсальность решения JEBIGA"
+### Community 237 - "Как проверить универсальность решения JEBIGA"
 Cohesion: 0.25
 Nodes (8): Знакомая проблема, неизвестная причина, Известная задача без исследования, Как проверить оба профиля, Как проверить универсальность решения JEBIGA, Одна фраза, разные цели, Ответ А. «Хочу, чтобы посетители выставки почувствовали себя экипажем», Ответ Б. «Хочу понять, осуществима ли доставка груза к исследовательской станции», Разработка как частный случай
 
-### Community 247 - "Закупки и поддержка клиентов в сравнении с Codex"
+### Community 238 - "Закупки и поддержка клиентов в сравнении с Codex"
 Cohesion: 0.25
 Nodes (8): Закупки и поддержка клиентов в сравнении с Codex, Как изменились решения, Как проверить, Куда ушли токены повторной серии, Сколько стоил весь процесс, Условия сравнения, Что делают службы, Что пришлось исправить
 
-### Community 248 - "Методики кадровой службы"
-Cohesion: 0.25
-Nodes (8): Если в команде появятся люди, Если рекомендации расходятся, Как проверить качество подбора, Как служба использует источники, Какие решения принимает служба, Методики кадровой службы, Что меняет решение службы, Что служба вправе делать
+### Community 239 - "interview.py"
+Cohesion: 0.26
+Nodes (17): required(), field(), add_areas(), amend(), apply(), assess_domain(), expert_admission(), invalidate() (+9 more)
 
-### Community 249 - "Как JEBIGA подбирает команду"
+### Community 240 - "Как JEBIGA подбирает команду"
 Cohesion: 0.25
 Nodes (8): Два примера, Зачем нужен ещё один участник, Как JEBIGA подбирает команду, Маркетинг. Можно ли перенести вывод на другие города, На что опираются процедуры, Финансы. Когда выгодно печатать на месте, Что видит заказчик, Что можно подключить
 
-### Community 250 - "sqlite3"
-Cohesion: 0.43
-Nodes (5): count(), experiment(), finish(), pending(), receive()
-
-### Community 251 - "devops"
+### Community 241 - "database"
 Cohesion: 0.10
-Nodes (21): devops, Разбор инцидента без поиска виноватых, Прослеживаемость сборки, Сигнал по скорости расхода бюджета, План ограниченного выпуска и возврата, Построение кривой ёмкости, Моделирование каскадного отказа, Непрерывная интеграция (+13 more)
+Nodes (21): database, Выбор порядка полей индекса, Конкурентная вставка по ключу, Оценка покрывающего индекса, Анализ плана выполнения, Проектирование ограничений целостности, Анализ уровней изоляции, Анализ взаимных блокировок (+13 more)
 
-### Community 252 - "Реестр моделей и тарифов"
-Cohesion: 0.29
-Nodes (7): Как читать результат, Обновление и отключение, Одно подключение через OpenRouter, Первый запуск, Подбор команды и стоимость, Прямые подключения, Реестр моделей и тарифов
-
-### Community 253 - "Работа с репозиторием JEBIGA"
+### Community 242 - "Работа с репозиторием JEBIGA"
 Cohesion: 0.29
 Nodes (7): Основное архитектурное решение, Память проекта, Перед коммитом и отправкой, Перед началом работы, Проверка каждого общего решения, Работа с репозиторием JEBIGA, Технические описания
 
-### Community 254 - "ADR-0025. Проверка фактов, управление доказательствами и достоверностью решений"
+### Community 243 - "ADR-0005. Границы Core, общая память и обмен данными"
+Cohesion: 0.14
+Nodes (13): Две области памяти, Как передать результат, Как проверить основание перед действием, Память проекта, зависимости и сообщения, Служебные уведомления, Что изменит новое решение, ADR-0005. Границы Core, общая память и обмен данными, Независимая поставка (+5 more)
+
+### Community 244 - "ADR-0025. Проверка фактов, управление доказательствами и достоверностью решений"
 Cohesion: 0.29
 Nodes (7): ADR-0025. Проверка фактов, управление доказательствами и достоверностью решений, Где проходит граница автоматизации, Кто принимает решение, Последствия и ограничения, Причина, Решение, Что считается доказательством
 
-### Community 255 - "Методики интервью и проверка работы аналитика"
+### Community 245 - "Методики интервью и проверка работы аналитика"
 Cohesion: 0.29
 Nodes (7): Как добавить профиль, Как проверяют актуальность, Как работает проверка, Как сравнить аналитиков, Методики, Методики интервью и проверка работы аналитика, Профили интервью
 
-### Community 256 - "Все 75 сценариев"
+### Community 246 - "Все 75 сценариев"
 Cohesion: 0.29
 Nodes (7): Все 75 сценариев, Вход на выставку перенесли. Можно печатать билеты?, Выставка, Планетарий, Пункт выдачи, Что будет в других проектах, Что показали три учебных проекта
 
-### Community 257 - "Как команда управляет проектом"
-Cohesion: 0.29
-Nodes (7): Как команда проверяет решения, Как команда управляет проектом, Как менеджер выбирает подход, Как менеджер разбирает карточку, Как меняется план, Какие решения остаются за вами, С кем вы общаетесь
-
-### Community 258 - "JEBIGA-NNN"
-Cohesion: 0.33
-Nodes (5): JEBIGA-NNN, Запрос и границы задачи, Проверки и результаты, Состав команды и назначения, Состояние, решения и следующие действия
-
-### Community 259 - "Как подключить модель сотруднику"
-Cohesion: 0.15
-Nodes (12): Где сохранить ключ, Как подключить модель сотруднику, Назначение и допуск, Перед началом, Тестировщик на DeepSeek, Технический писатель на Grok, ADR-0030. Выбор моделей по плану работ и учёт расходов, Границы решения (+4 more)
-
-### Community 260 - "ADR-0001. Независимость JEBIGA Core от состава команды"
-Cohesion: 0.33
-Nodes (6): ADR-0001. Независимость JEBIGA Core от состава команды, Границы ответственности, Критерии приёмки, Последствия для JEBIGA, Причина, Решение
-
-### Community 261 - "ADR-0005. Границы Core, общая память и обмен данными"
-Cohesion: 0.29
-Nodes (7): ADR-0005. Границы Core, общая память и обмен данными, Независимая поставка, Общие данные, Причина, Проверка, Решение, Существующие данные и ограничения
-
-### Community 262 - "ADR-0010. Общий документ проекта и документы по запросу"
-Cohesion: 0.33
-Nodes (6): ADR-0010. Общий документ проекта и документы по запросу, Границы, Кто что получает, Причина, Проверка выпуска, Решение
-
-### Community 263 - "finance"
-Cohesion: 0.12
-Nodes (17): finance, Безубыточность и запас прочности, Платёжный календарь и перенос остатков, Базовая смета и прогноз до завершения, Простой и дисконтированный срок окупаемости, Чистая приведённая стоимость проекта, Финансовая модель по факторам объёма и цены, План и факт при разном объёме работ (+9 more)
-
-### Community 264 - "revision"
-Cohesion: 0.14
-Nodes (16): Как выбрать аудитора, Как проверить квалификацию и расходы, Когда нужна проверка, Независимый аудит проекта, Что видит заказчик, 1. Соберите команду, 2. Зарегистрируйте утверждение, 3. Оформите допуски (+8 more)
-
-### Community 265 - "Инженерные методы Handmade"
-Cohesion: 0.33
-Nodes (6): Инженерные методы Handmade, Как команда выбирает процедуру, Как подключают компетенцию, Происхождение материалов, Что меняется вне игр, Что покажет опыт с трубой
-
-### Community 266 - "Помогает ли постоянная финансовая команда точнее считать цены?"
+### Community 247 - "Помогает ли постоянная финансовая команда точнее считать цены?"
 Cohesion: 0.33
 Nodes (6): Как проходило испытание, Помогает ли постоянная финансовая команда точнее считать цены?, Почему в заказе P28 выбрали 1554 при лимите 1555, Проверка по заказам, Расход токенов и время вызовов, Сколько заказов рассчитали верно
 
-### Community 267 - "programming"
-Cohesion: 0.15
-Nodes (13): programming, C. Контроль границ и размеров, C. Владение памятью, Независимый разбор изменения кода, Go. Завершение конвейера, Go. Проверка конкурентного состояния, JavaScript. Конкурирующие запросы, JavaScript. Время жизни подписки (+5 more)
-
-### Community 268 - "ADR-0009. Независимый аудит проекта и решение заказчика"
-Cohesion: 0.40
-Nodes (5): ADR-0009. Независимый аудит проекта и решение заказчика, Границы проверки, Полномочия, Причина, Решение
-
-### Community 269 - "ADR-0016. Проверка оснований, расчётов и полномочий"
-Cohesion: 0.40
-Nodes (5): ADR-0016. Проверка оснований, расчётов и полномочий, Последствия, Причина, Проверка, Решение
-
-### Community 270 - "ADR-0017. Актуальность решений и границы вопросов заказчику"
-Cohesion: 0.40
-Nodes (5): ADR-0017. Актуальность решений и границы вопросов заказчику, Последствия, Причина, Проверка, Решение
-
-### Community 271 - "ADR-0018. Пакеты методик и проверка результатов"
-Cohesion: 0.40
-Nodes (5): ADR-0018. Пакеты методик и проверка результатов, Последствия, Причина, Проверка границ, Решение
-
-### Community 272 - "ADR-0019. Обновление методик и повторная проверка сотрудников"
-Cohesion: 0.40
-Nodes (5): ADR-0019. Обновление методик и повторная проверка сотрудников, Границы применения, Последствия, Причина, Решение
-
-### Community 273 - "ADR-0021. Подбор сотрудников для связанных работ"
-Cohesion: 0.40
-Nodes (5): ADR-0021. Подбор сотрудников для связанных работ, Границы, Причина, Проверка, Решение
-
-### Community 274 - "hm_compress"
-Cohesion: 0.22
-Nodes (13): hm_compress, hm_layout, hm_repeat, hm_replay, jebiga_system_architect, jebiga_c, jebiga_python, jebiga_rust (+5 more)
-
-### Community 275 - "fact_checking"
-Cohesion: 0.18
-Nodes (11): fact_checking, Проверка причинного вывода, Проверка ответа модели и ссылок, Оценка уверенности в выводе, Поиск опровержений, Актуальность и отзыв публикации, Происхождение сведений, Дословность цитаты и контекст (+3 more)
-
-### Community 276 - "Бюджет проекта"
-Cohesion: 0.20
-Nodes (9): Бюджет проекта, Действия при дефиците, Подготовьте смету, Примеры смет, Проведите испытание, Сравните кандидатов и откройте резерв, Установите лимиты, Учтите фактические расходы (+1 more)
-
-### Community 277 - "Как JEBIGA проверяет факты"
-Cohesion: 0.40
-Nodes (5): Как JEBIGA проверяет факты, Как работает команда, Как читать список источников, Справочник методик, Что вы получите
-
-### Community 278 - "Как финансовая команда проверяет решение"
-Cohesion: 0.40
-Nodes (5): Как проверить повторяемость, Как проходит проверка, Как финансовая команда проверяет решение, Кто входит в команду, Справочник методик
-
-### Community 279 - "publishing-guide.md"
-Cohesion: 0.14
-Nodes (11): Если редактор нашёл ошибку, Как команда готовит документы, Как распределяется работа, Справочник методик, Что означает проверка выпуска, Учебный журнал выставки, Как воспроизвести проверку, Как посмотреть документы (+3 more)
-
-### Community 280 - "construction"
-Cohesion: 0.22
-Nodes (9): construction, Проверка комплекта передачи объекта, Проверка влияния изменения проекта, BCF. Координация разделов проекта, IDS. Проверка информационной модели, Сверка объёмов по ведомости, Задание на объект и границы обследования, Сверка программы помещений (+1 more)
-
-### Community 281 - "engineering/README.md"
-Cohesion: 0.40
-Nodes (3): Как проверить подбор и приёмку, Проверка записи группы, Запись группы
-
-### Community 282 - "Наблюдения на учебном стенде"
-Cohesion: 0.40
-Nodes (4): Наблюдения на учебном стенде, Полость, Поля строки, Управление
-
-### Community 283 - "Учебные наблюдения"
-Cohesion: 0.40
-Nodes (4): Возврат мяча, Маршрут на клетчатом поле, Проверка нового управления, Учебные наблюдения
-
-### Community 284 - "Модуль управления"
-Cohesion: 0.25
-Nodes (8): Как вести задачу, Как выбрать объём проверки, Как измерить вклад участников, Как менеджер и кадровая служба оценивают участие, Как разобрать карточку из системы управления проектами, Как собрать команду, Когда подключать управление проектом, Модуль управления
-
-### Community 286 - "Как назначить финансовое задание"
-Cohesion: 0.50
-Nodes (4): Как назначить финансовое задание, Как принять расчёт, От вопроса к заданию, Пример подбора для расчёта цены
-
-### Community 287 - "team_catalog"
-Cohesion: 0.43
-Nodes (6): git(), team_catalog(), local(), read(), register(), from_folder()
-
-### Community 288 - "ADR-0008. Сотрудник проекта, назначение в команду и допуск к заданию"
-Cohesion: 0.50
-Nodes (4): ADR-0008. Сотрудник проекта, назначение в команду и допуск к заданию, Последствия, Причина, Решение
-
-### Community 289 - "ADR-0011. Сборка команды под задачу"
-Cohesion: 0.50
-Nodes (4): ADR-0011. Сборка команды под задачу, Причина, Проверка, Решение
-
-### Community 290 - "ADR-0012. Уровни управления и полномочия"
-Cohesion: 0.50
-Nodes (4): ADR-0012. Уровни управления и полномочия, Последствия и проверка, Причина, Решение
-
-### Community 291 - "ADR-0013. Подключаемые методологии управления"
-Cohesion: 0.50
-Nodes (4): ADR-0013. Подключаемые методологии управления, Последствия и проверка, Причина, Решение
-
-### Community 292 - "ADR-0014. Управление исполнением и отклонениями"
-Cohesion: 0.50
-Nodes (4): ADR-0014. Управление исполнением и отклонениями, Последствия и проверка, Причина, Решение
-
-### Community 293 - "ADR-0015. Оценка эффективности и улучшение работы"
-Cohesion: 0.50
-Nodes (4): ADR-0015. Оценка эффективности и улучшение работы, Последствия и проверка, Причина, Решение
-
-### Community 294 - "ADR-0029. Обязательные методики профиля и проверка финансовых решений"
-Cohesion: 0.50
-Nodes (4): ADR-0029. Обязательные методики профиля и проверка финансовых решений, Последствия, Причина, Решение
-
-### Community 295 - "ADR-0033. Выбор методик маркетинга и управления продажами"
-Cohesion: 0.50
-Nodes (4): ADR-0033. Выбор методик маркетинга и управления продажами, Причина, Решение, Следствия и проверка
-
-### Community 296 - "ADR-0034. Проверка изменений программного продукта"
-Cohesion: 0.50
-Nodes (4): ADR-0034. Проверка изменений программного продукта, Последствия и ограничения, Причина, Решение
-
-### Community 297 - "handmade"
+### Community 248 - "Как команда управляет проектом"
 Cohesion: 0.29
-Nodes (7): handmade, Когда выделять общее правило в коде, Разделение стоимости вызова и размещения данных, Пересечение двух выпуклых фигур в один момент, Лучшее время участка и задержка всей операции, Повтор ввода из снимка состояния, Поиск дефектов движения через штатный ввод
+Nodes (7): Как команда проверяет решения, Как команда управляет проектом, Как менеджер выбирает подход, Как менеджер разбирает карточку, Как меняется план, Какие решения остаются за вами, С кем вы общаетесь
 
-### Community 299 - "Память проекта, зависимости и сообщения"
+### Community 249 - "JEBIGA-NNN"
 Cohesion: 0.33
-Nodes (6): Две области памяти, Как передать результат, Как проверить основание перед действием, Память проекта, зависимости и сообщения, Служебные уведомления, Что изменит новое решение
+Nodes (5): JEBIGA-NNN, Запрос и границы задачи, Проверки и результаты, Состав команды и назначения, Состояние, решения и следующие действия
 
-### Community 300 - "Что меняют инструкции специалиста JEBIGA"
+### Community 250 - "devops"
+Cohesion: 0.10
+Nodes (21): devops, Разбор инцидента без поиска виноватых, Прослеживаемость сборки, Сигнал по скорости расхода бюджета, План ограниченного выпуска и возврата, Построение кривой ёмкости, Моделирование каскадного отказа, Непрерывная интеграция (+13 more)
+
+### Community 251 - "ADR-0001. Независимость JEBIGA Core от состава команды"
+Cohesion: 0.33
+Nodes (6): ADR-0001. Независимость JEBIGA Core от состава команды, Границы ответственности, Критерии приёмки, Последствия для JEBIGA, Причина, Решение
+
+### Community 252 - "ADR-0010. Общий документ проекта и документы по запросу"
+Cohesion: 0.33
+Nodes (6): ADR-0010. Общий документ проекта и документы по запросу, Границы, Кто что получает, Причина, Проверка выпуска, Решение
+
+### Community 253 - "ADR-0020. Уведомления об изменении методик и оценка влияния на проекты"
+Cohesion: 0.33
+Nodes (6): ADR-0020. Уведомления об изменении методик и оценка влияния на проекты, Границы проектов, Отказы и восстановление, Причина, Проверка границ, Решение
+
+### Community 254 - "ADR-0030. Выбор моделей по плану работ и учёт расходов"
+Cohesion: 0.33
+Nodes (6): ADR-0030. Выбор моделей по плану работ и учёт расходов, Границы решения, Материалы, Причина, Решение, Учёт расходов
+
+### Community 255 - "ADR-0031. Управление вычислительными ресурсами и жизненным циклом моделей"
+Cohesion: 0.16
+Nodes (11): ADR-0031. Управление вычислительными ресурсами и жизненным циклом моделей, Знакомство с моделями, Открытые данные и опыт организации, Последствия, Причина, Решение, ADR-0032. Предварительный отбор агентных сущностей и выбор состава команды, Ограничения (+3 more)
+
+### Community 256 - "Что меняют инструкции специалиста JEBIGA"
 Cohesion: 0.33
 Nodes (6): Где ответы разошлись, Как проверить результаты, Как считали токены и время, Сравнение по функциям, Условия и ограничения, Что меняют инструкции специалиста JEBIGA
 
-### Community 302 - "ADR-0035. Инженерные направления и требования к исполнителю"
+### Community 257 - "Инженерные методы Handmade"
+Cohesion: 0.33
+Nodes (6): Инженерные методы Handmade, Как команда выбирает процедуру, Как подключают компетенцию, Происхождение материалов, Что меняется вне игр, Что покажет опыт с трубой
+
+### Community 258 - "brief"
+Cohesion: 0.07
+Nodes (28): Изменение состава, Правила формата, Пример команды из одного агента, Свои агенты, экспертизы и команды, Как назначить финансовое задание, Как принять расчёт, От вопроса к заданию, Пример подбора для расчёта цены (+20 more)
+
+### Community 259 - "ADR-0007. Выбор подключения и доступ к ключам API"
+Cohesion: 0.40
+Nodes (5): ADR-0007. Выбор подключения и доступ к ключам API, Адаптеры проекта, Последствия, Причина, Решение
+
+### Community 260 - "CONCEPT.md"
+Cohesion: 0.05
+Nodes (33): ADR-0009. Независимый аудит проекта и решение заказчика, Границы проверки, Полномочия, Причина, Решение, ADR-0011. Сборка команды под задачу, Причина, Проверка (+25 more)
+
+### Community 261 - "ADR-0017. Актуальность решений и границы вопросов заказчику"
+Cohesion: 0.40
+Nodes (5): ADR-0017. Актуальность решений и границы вопросов заказчику, Последствия, Причина, Проверка, Решение
+
+### Community 262 - "ADR-0018. Пакеты методик и проверка результатов"
+Cohesion: 0.40
+Nodes (5): ADR-0018. Пакеты методик и проверка результатов, Последствия, Причина, Проверка границ, Решение
+
+### Community 263 - "ADR-0019. Обновление методик и повторная проверка сотрудников"
+Cohesion: 0.40
+Nodes (5): ADR-0019. Обновление методик и повторная проверка сотрудников, Границы применения, Последствия, Причина, Решение
+
+### Community 264 - "revision"
+Cohesion: 0.11
+Nodes (20): Как выбрать аудитора, Как проверить квалификацию и расходы, Когда нужна проверка, Независимый аудит проекта, Что видит заказчик, 1. Соберите команду, 2. Зарегистрируйте утверждение, 3. Оформите допуски (+12 more)
+
+### Community 265 - "runtime.py"
+Cohesion: 0.22
+Nodes (15): discover(), blocked(), describe(), discover(), dispatch(), effort(), invoke(), manage() (+7 more)
+
+### Community 266 - "read_profile"
+Cohesion: 0.11
+Nodes (20): profile_catalog(), read_profile(), references(), automation — Требуется передать часть действий системе., commerce — Нужна продажа через электронный канал., costs — Нужно сократить затраты., creative — Нужна творческая работа., education — Нужно подготовить обучение или учебный продукт. (+12 more)
+
+### Community 267 - "Как финансовая команда проверяет решение"
+Cohesion: 0.40
+Nodes (5): Как проверить повторяемость, Как проходит проверка, Как финансовая команда проверяет решение, Кто входит в команду, Справочник методик
+
+### Community 268 - "finance"
+Cohesion: 0.12
+Nodes (17): finance, Безубыточность и запас прочности, Платёжный календарь и перенос остатков, Базовая смета и прогноз до завершения, Простой и дисконтированный срок окупаемости, Чистая приведённая стоимость проекта, Финансовая модель по факторам объёма и цены, План и факт при разном объёме работ (+9 more)
+
+### Community 269 - "engineering/README.md"
+Cohesion: 0.40
+Nodes (3): Как проверить подбор и приёмку, Проверка записи группы, Запись группы
+
+### Community 270 - "Наблюдения на учебном стенде"
+Cohesion: 0.40
+Nodes (4): Наблюдения на учебном стенде, Полость, Поля строки, Управление
+
+### Community 271 - "audit.py"
+Cohesion: 0.29
+Nodes (10): check_report(), current(), decide(), finish(), gate(), materials(), prepare(), reviews() (+2 more)
+
+### Community 272 - "techniques.py"
+Cohesion: 0.26
+Nodes (10): main(), trial(), catalog(), check(), focus_keys(), known(), read(), recommend() (+2 more)
+
+### Community 273 - "fact_checking"
+Cohesion: 0.15
+Nodes (13): coordination, fact_checking, Проверка причинного вывода, Проверка ответа модели и ссылок, Оценка уверенности в выводе, Поиск опровержений, Актуальность и отзыв публикации, Происхождение сведений (+5 more)
+
+### Community 274 - "Как сопоставить испытание с приёмкой"
+Cohesion: 0.50
+Nodes (4): 1. Зафиксировать выбор до испытания, 2. Записать первую приёмку, 3. Проверить отчёт, Как сопоставить испытание с приёмкой
+
+### Community 275 - "JEBIGA"
+Cohesion: 0.50
+Nodes (4): JEBIGA, Выбор действия, Первое знакомство, Язык
+
+### Community 276 - "programming"
+Cohesion: 0.15
+Nodes (13): programming, C. Контроль границ и размеров, C. Владение памятью, Независимый разбор изменения кода, Go. Завершение конвейера, Go. Проверка конкурентного состояния, JavaScript. Конкурирующие запросы, JavaScript. Время жизни подписки (+5 more)
+
+### Community 277 - "ADR-0008. Сотрудник проекта, назначение в команду и допуск к заданию"
+Cohesion: 0.50
+Nodes (4): ADR-0008. Сотрудник проекта, назначение в команду и допуск к заданию, Последствия, Причина, Решение
+
+### Community 278 - "shortlist.py"
+Cohesion: 0.23
+Nodes (6): 1. Менеджер определяет работы, build(), linked(), local(), priority(), public()
+
+### Community 279 - "hashlib"
+Cohesion: 0.24
+Nodes (11): Как подключить свою методику, Как принять результат, Как проверить исполнителя, Пакеты методик, encode(), method(), method_context(), method_file() (+3 more)
+
+### Community 280 - "os"
+Cohesion: 0.23
+Nodes (3): add_catalog(), build(), snapshot()
+
+### Community 281 - "ADR-0014. Управление исполнением и отклонениями"
+Cohesion: 0.50
+Nodes (4): ADR-0014. Управление исполнением и отклонениями, Последствия и проверка, Причина, Решение
+
+### Community 282 - "ADR-0015. Оценка эффективности и улучшение работы"
+Cohesion: 0.50
+Nodes (4): ADR-0015. Оценка эффективности и улучшение работы, Последствия и проверка, Причина, Решение
+
+### Community 283 - "ADR-0028. Совместная оценка участия исполнителя"
+Cohesion: 0.50
+Nodes (4): ADR-0028. Совместная оценка участия исполнителя, Где применять, Причина, Решение
+
+### Community 284 - "ADR-0033. Выбор методик маркетинга и управления продажами"
+Cohesion: 0.50
+Nodes (4): ADR-0033. Выбор методик маркетинга и управления продажами, Причина, Решение, Следствия и проверка
+
+### Community 285 - "comparison.py"
+Cohesion: 0.24
+Nodes (6): criteria(), describe_choice(), explain(), objective(), combinations(), search()
+
+### Community 286 - "interview_benchmark.py"
+Cohesion: 0.29
+Nodes (7): compare(), excerpt(), form(), integer(), load(), score(), suite_id()
+
+### Community 287 - "evidence.py"
+Cohesion: 0.33
+Nodes (6): fields(), record(), unique(), validate(), validate_review(), validate_runs()
+
+### Community 288 - "audit/README.md"
+Cohesion: 0.50
+Nodes (3): Выбор среды, Как испытать независимого аудитора, Критерии для проверяющего
+
+### Community 292 - "metering.py"
+Cohesion: 0.31
+Nodes (7): aggregate(), charge(), economy(), measured(), normalize(), rate(), unique()
+
+### Community 294 - "install.py"
+Cohesion: 0.36
+Nodes (4): claude_entry(), install(), module_payload(), payload()
+
+### Community 295 - "ServiceReviewTests"
+Cohesion: 0.50
+Nodes (4): ServiceReviewTests, evaluate(), impact(), recommend()
+
+### Community 296 - "team_catalog"
+Cohesion: 0.38
+Nodes (6): git(), read_profile(), team_catalog(), local(), read(), register()
+
+### Community 297 - "workshop/README.md"
+Cohesion: 0.33
+Nodes (5): Как оценивали ответ, Как проверить цифры, Стоит ли проводить мастерскую на фестивале, Что изменилось благодаря проверкам, Что получили участники
+
+### Community 299 - "ADR-0016. Проверка оснований, расчётов и полномочий"
+Cohesion: 0.40
+Nodes (5): ADR-0016. Проверка оснований, расчётов и полномочий, Последствия, Причина, Проверка, Решение
+
+### Community 300 - "ADR-0021. Подбор сотрудников для связанных работ"
+Cohesion: 0.40
+Nodes (5): ADR-0021. Подбор сотрудников для связанных работ, Границы, Причина, Проверка, Решение
+
+### Community 301 - "ADR-0026. Когда можно использовать прежние оценки"
+Cohesion: 0.40
+Nodes (5): ADR-0026. Когда можно использовать прежние оценки, Как действовать при изменениях, Примеры, Причина, Решение
+
+### Community 302 - "Учебные наблюдения"
+Cohesion: 0.40
+Nodes (4): Возврат мяча, Маршрут на клетчатом поле, Проверка нового управления, Учебные наблюдения
+
+### Community 304 - "ADR-0023. Оценка решений кадровой службы"
+Cohesion: 0.50
+Nodes (4): ADR-0023. Оценка решений кадровой службы, Последствия, Причина, Решение
+
+### Community 305 - "ADR-0029. Обязательные методики профиля и проверка финансовых решений"
+Cohesion: 0.50
+Nodes (4): ADR-0029. Обязательные методики профиля и проверка финансовых решений, Последствия, Причина, Решение
+
+### Community 306 - "ADR-0034. Проверка изменений программного продукта"
+Cohesion: 0.50
+Nodes (4): ADR-0034. Проверка изменений программного продукта, Последствия и ограничения, Причина, Решение
+
+### Community 307 - "ADR-0035. Инженерные направления и требования к исполнителю"
 Cohesion: 0.50
 Nodes (4): ADR-0035. Инженерные направления и требования к исполнителю, Границы, Причина, Решение
 
 ## Knowledge Gaps
 - **96 isolated node(s):** `jebiga_design_reviewer`, `jebiga_game_designer`, `jebiga_technologist`, `jebiga_ui_designer`, `jebiga_ux_designer` (+91 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1821 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1838 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `method()` connect `method` to `marketing`, `architecture`, `effectiveness.py`, `qualification.py`, `database`, `finance`, `handmade`, `programming`, `tomllib`, `teams.py`, `text`, `fact_checking`, `management_methods`, `construction`, `proof`, `devops`, `describe`?**
-  _High betweenness centrality (0.128) - this node is a cross-community bridge._
+- **Why does `method()` connect `method` to `management_methods`, `recruiting`, `teams.py`, `text`, `finance`, `construction`, `effectiveness.py`, `digest`, `governance.py`, `architecture`, `database`, `fact_checking`, `marketing`, `programming`, `tomllib`, `devops`?**
+  _High betweenness centrality (0.149) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `checked()` (e.g. with `Как добавить методологию` and `Перед каждым содержательным вопросом`) actually correct?**
   _`checked()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `jebiga_design_reviewer`, `jebiga_game_designer`, `jebiga_technologist` to the rest of the system?**
   _96 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Registry` be split into smaller, more focused modules?**
-  _Cohesion score 0.07922077922077922 - nodes in this community are weakly interconnected._
-- **Why does `Как вести инженерные работы` connect `Как вести инженерные работы` to `question`, `mobile_games.md`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
-- **Should `digest` be split into smaller, more focused modules?**
-  _Cohesion score 0.09526592635885447 - nodes in this community are weakly interconnected._
-- **Why does `method_options()` connect `teams.py` to `Как вести инженерные работы`, `method`, `layout.c`, `question`, `Как собрать документы проекта`, `qualification.py`, `text`, `Модуль управления`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+- **Should `fact_checks.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.14624505928853754 - nodes in this community are weakly interconnected._
+- **Why does `Как вести инженерные работы` connect `decision` to `question`, `mobile_games.md`?**
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+- **Should `checked` be split into smaller, more focused modules?**
+  _Cohesion score 0.14046121593291405 - nodes in this community are weakly interconnected._
+- **Why does `calculations()` connect `re` to `brief`, `finance_score.py`, `text`, `digest`, `governance.py`, `decision`, `hashlib`, `Помогает ли постоянная финансовая команда точнее считать цены?`?**
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._

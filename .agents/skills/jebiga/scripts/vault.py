@@ -1,7 +1,8 @@
-"""Запрос секрета только в локальном терминале. В профиле остаётся ссылка."""
+"""Запрос секрета на устройстве владельца. В профиле остаётся ссылка."""
 
 import getpass
 import re
+import subprocess
 import sys
 import warnings
 
@@ -25,10 +26,32 @@ def read(provider, user):
     raise ValueError("Проверьте доступ к системному хранилищу.")
 
 
+def window(provider, user):
+    """Ввод вне чата. Не передавать значение в аргументах процесса и сообщениях об ошибках."""
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", provider):
+        raise ValueError("Проверьте имя поставщика.")
+    label = f"JEBIGA · {provider} · API key"
+    if sys.platform == "darwin":
+        result = subprocess.run(["/usr/bin/osascript", "-e",
+                                 f'text returned of (display dialog "{label}" default answer "" with hidden answer)'],
+                                stdin=subprocess.DEVNULL, capture_output=True)
+        if result.returncode:
+            raise ValueError("Окно ввода недоступно или ввод отменён.")
+        value = result.stdout.decode("utf-8", errors="replace").removesuffix("\n")
+    else:
+        try:
+            from tkinter import simpledialog
+            value = simpledialog.askstring("JEBIGA", label, show="*")
+        except Exception:
+            raise ValueError("Окно ввода недоступно.") from None
+    if not value:
+        raise ValueError("Ввод отменён.")
+    return store_key(provider, user, value)
+
+
 def prompt(provider, user):
     if not sys.stdin.isatty() or not sys.stderr.isatty():
         raise ValueError("Для ввода ключа нужен локальный терминал.")
-    service = "JEBIGA." + provider
     with warnings.catch_warnings():
         warnings.simplefilter("error", getpass.GetPassWarning)
         try:
@@ -37,6 +60,11 @@ def prompt(provider, user):
             raise ValueError("Нет защищённого ввода.") from None
     if not value:
         return None
+    return store_key(provider, user, value)
+
+
+def store_key(provider, user, value):
+    service = "JEBIGA." + provider
     if not re.fullmatch(r"[!-~]+", value):
         raise ValueError("Проверьте формат ключа.")
     if sys.platform == "darwin":

@@ -30,6 +30,10 @@ def commands(parser, resolve=False):
     actions = cmd.add_subparsers(dest="action", required=True)
     adapter_catalog.commands(actions)
     resources.commands(actions)
+    welcome = actions.add_parser("welcome", help="Показать доступные модели после выбора языка")
+    choice = welcome.add_mutually_exclusive_group()
+    choice.add_argument("--again", action="store_true", help="Повторить обзор подключений")
+    choice.add_argument("--continue", dest="proceed", action="store_true", help="Завершить знакомство без выдачи разрешений")
     actions.add_parser("list")
     find = actions.add_parser("discover", help="Показать среду запуска, адаптеры и требования к ключам")
     find.add_argument("--provider")
@@ -182,7 +186,7 @@ def effort(value):
     return value
 
 
-def describe(source, model, region=None, reasoning=None):
+def describe(source, model, region=None, reasoning=None, *, timeout=15):
     if not MODEL.fullmatch(model):
         raise ValueError("Недопустимое имя модели.")
     payload = dict(action="describe", model=model)
@@ -190,7 +194,7 @@ def describe(source, model, region=None, reasoning=None):
         payload["region"] = region
     if reasoning is not None:
         payload["reasoning"] = effort(reasoning)
-    info = invoke(source, payload, 15)
+    info = invoke(source, payload, timeout)
     if info.pop("reasoning", None) != reasoning:
         raise ValueError("Адаптер не подтвердил режим рассуждений.")
     if info.pop("available", None) is not True:

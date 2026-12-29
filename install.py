@@ -10,7 +10,7 @@ from zipfile import BadZipFile, ZipFile
 SOURCE = Path(__file__).resolve().parent
 SKILL = Path(".agents/skills/jebiga")
 FILES = (
-    "scripts/jebiga.py", "scripts/teams.py", "scripts/runtime.py", "scripts/connections.py",
+    "scripts/jebiga.py", "scripts/teams.py", "scripts/runtime.py", "scripts/connections.py", "scripts/welcome.py",
     "references/runtime.md", "references/model-setup.md",
     "references/runtime-reference.md", "references/providers.json",
     "scripts/business_benchmarks.py", "scripts/model_knowledge.py", "assets/model-knowledge.json", "references/model-knowledge.md",
@@ -172,7 +172,6 @@ def install(project, core=False, module=None, chat=None):
                 file.write(entry)
         print("Откройте проект в чате с поддержкой Agent Skills. В Claude Code введите /jebiga.")
     print(f"Базовый комплект JEBIGA — {target}")
-    print("Настройка моделей и доступа — python3 .agents/skills/jebiga/scripts/jebiga.py runtime setup")
     if core:
         print("JEBIGA Core готов. Для подключения команды см. .agents/skills/jebiga/references/extensions.md.")
     else:
