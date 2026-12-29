@@ -81,13 +81,14 @@ def expired(data):
     return bool(data and datetime.fromisoformat(data["next_check"]) <= clock())
 
 
-def credentials(name, user, interactive):
+def credentials(name, user, interactive, *, stored=False):
     item = connections.providers()[name]
     if "env" not in item:
         return {}
-    for var in [item["env"], *item.get("alternative_env", [])]:
-        if os.environ.get(var, "").strip():
-            return {"credential": "env:" + var}
+    if not stored:
+        for var in [item["env"], *item.get("alternative_env", [])]:
+            if os.environ.get(var, "").strip():
+                return {"credential": "env:" + var}
     ref = ("keychain:" if sys.platform == "darwin" else "vault:") + user
     if interactive:
         existing = input(f"{name} · использовать запись JEBIGA.{name} ({user})? [y/N] ").strip().lower()
@@ -234,7 +235,7 @@ def diff(old, data):
     return changes
 
 
-def connect(root, repo, args, old):
+def connect(root, repo, args, old, *, stored=False):
     """Запрашивать только каталог выбранной службы. Сохранять ограничения проекта."""
     name = args.provider
     if name != "ollama" and not args.allow_external:
@@ -246,7 +247,7 @@ def connect(root, repo, args, old):
     settings = old.get("settings", dict(access={}, hours=24, models=[], reasoning=[], offline=True))
     if name in settings["access"]:
         raise ValueError("Поставщик уже настроен. Сначала проверьте действующее подключение.")
-    options = credentials(name, args.account, False)
+    options = credentials(name, args.account, False, stored=stored or args.new_key)
     options.update(connections.port_options(name, getattr(args, "port", None)))
     if args.region:
         options["region"] = args.region

@@ -15,12 +15,13 @@ FILES = (
     "references/runtime-reference.md", "references/providers.json",
     "scripts/business_benchmarks.py", "scripts/model_knowledge.py", "assets/model-knowledge.json", "references/model-knowledge.md",
     "scripts/resources.py", "scripts/model_catalog.py", "scripts/vault.py", "references/resources.md",
-    "scripts/local_catalog.py", "scripts/offers.py",
+    "scripts/local_catalog.py", "scripts/offers.py", "scripts/model_wizard.py",
     "scripts/adapter_catalog.py", "assets/adapter.py.tmpl", "references/adapters.md",
     "scripts/workspace.py", "scripts/language_prompt.py", "assets/task.md", "references/extensions.md", "references/workspace.md",
 )
 CHAT_FILES = ("SKILL.md", "agents/openai.yaml", "references/session.md")
-CLAUDE_SKILL = Path(".claude/skills/jebiga/SKILL.md")
+CHAT_ENTRIES = (Path(".claude/skills/jebiga/SKILL.md"), Path(".claude/skills/jebiga-models/SKILL.md"),
+                Path(".agents/skills/jebiga-models/SKILL.md"))
 MANIFEST = "scripts/policy/module.json"
 
 
@@ -76,23 +77,25 @@ def payload(chat=False):
     return files
 
 
-def claude_entry(project):
-    """Проверить путь до записи файлов проекта. Чужую команду сохраняем."""
-    source = SOURCE / CLAUDE_SKILL
+def chat_entry(project, path):
+    """Проверить все команды до записи. Сохранить команды владельца проекта."""
+    source = SOURCE / path
+    name = path.parent.name
     if source.is_symlink() or not source.is_file():
-        raise ValueError(f"Нет исходного файла команды /jebiga — {source}")
+        raise ValueError(f"Нет исходного файла команды /{name} — {source}")
     content = source.read_bytes()
-    for parent in reversed(CLAUDE_SKILL.parents):
+    for parent in reversed(path.parents):
         folder = project / parent
         if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
-            raise ValueError(f"Проверьте каталог команды /jebiga — {folder}")
-    old_command = project / ".claude/commands/jebiga.md"
-    if old_command.is_symlink() or old_command.exists():
-        raise ValueError(f"Команда /jebiga уже занята — {old_command}")
-    target = project / CLAUDE_SKILL
+            raise ValueError(f"Проверьте каталог команды /{name} — {folder}")
+    if path.parts[0] == ".claude":
+        old_command = project / ".claude/commands" / (name + ".md")
+        if old_command.is_symlink() or old_command.exists():
+            raise ValueError(f"Команда /{name} уже занята — {old_command}")
+    target = project / path
     if target.is_symlink() or (target.exists() and (not target.is_file() or target.read_bytes() != content)):
-        raise ValueError(f"Команда /jebiga уже занята. Файл сохранён — {target}")
-    return content
+        raise ValueError(f"Команда /{name} уже занята. Файл сохранён — {target}")
+    return target, content
 
 
 def install(project, core=False, module=None, chat=None):
@@ -106,7 +109,7 @@ def install(project, core=False, module=None, chat=None):
     core = core or (SOURCE / "CORE").is_file()
     with_chat = not core if chat is None else chat
     files = {k: path.read_bytes() for k, path in payload(with_chat).items()}
-    entry = claude_entry(project) if with_chat else None
+    entries = [chat_entry(project, path) for path in CHAT_ENTRIES] if with_chat else []
     if not core and not module and (SOURCE / SKILL / MANIFEST).is_file():
         module = json.loads((SOURCE / SKILL / MANIFEST).read_bytes())["name"]
     metadata, extra = module_payload(module)
@@ -165,12 +168,12 @@ def install(project, core=False, module=None, chat=None):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(extra[name])
         print(f"Модуль правил — {metadata['name']} {metadata['version']}")
-    if entry is not None:
-        command = project / CLAUDE_SKILL
+    for command, entry in entries:
         if not command.exists():
             command.parent.mkdir(parents=True, exist_ok=True)
             with command.open("xb") as file:
                 file.write(entry)
+    if entries:
         print("Откройте проект в чате с поддержкой Agent Skills. В Claude Code введите /jebiga.")
     print(f"Базовый комплект JEBIGA — {target}")
     if core:

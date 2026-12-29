@@ -16,7 +16,7 @@ import time
 import tomllib
 
 import runtime
-import welcome
+import model_wizard
 import workspace
 import teams
 from language_prompt import first_prompt
@@ -26,7 +26,7 @@ SKILL = Path(__file__).resolve().parents[1]
 PROJECT = SKILL.parents[2]
 STATE = PROJECT / ".jebiga"
 TASK = re.compile(r"JEBIGA-[0-9]{3,}")
-CORE_VERSION = "0.29.1"
+CORE_VERSION = "0.30.0"
 PACKS = {"roles": ("jebiga-roles/1", "catalogs", ROLE),
          "expertise": ("jebiga-expertise/1", "expertise-catalogs", TOPIC)}
 EXTENSIONS = {"roles": ".agent", "expertise": ".expertise"}
@@ -844,19 +844,17 @@ def main():
         return legacy_context(args.task)
     if args.command == "runtime" and args.action == "welcome":
         repo = source(read_only=True)
-        tag = project_language()
-        if not tag:
-            info = {"language": None, "prompt": first_prompt()[0]}
-        elif args.proceed:
-            with assignment_lock(STATE, "project.lock"):
-                write_atomic(STATE / "welcome.done", "1\n")
-            info = {"language": tag, "show": False}
-        elif not args.again and (check_path(STATE / "welcome.done").exists() or
-                                 any(TASK.fullmatch(p.name) for p in check_path(STATE / "tasks").glob("JEBIGA-*"))):
-            info = {"language": tag, "show": False}
-        else:
-            info = {"language": tag, "show": True, **welcome.overview(STATE, repo, full=args.full, language=tag)}
-        return print(json.dumps(info, ensure_ascii=False))
+        if not project_language():
+            prompt = first_prompt()[0]
+            if not args.interactive:
+                info = {"language": None, "prompt": prompt, "text": prompt}
+                return print(prompt if args.text else json.dumps(info, ensure_ascii=False))
+            question, hint = first_prompt()
+            try:
+                set_language(input(f"{question} {hint} (en, ru, ...): ").strip())
+            except (EOFError, KeyboardInterrupt):
+                return
+        return model_wizard.run(STATE, repo, args, project_language, assignment_lock, TASK)
     if args.command == "runtime" and args.action == "discover":
         info = runtime.discover(STATE, source(read_only=True), args)
         return print(json.dumps(info, ensure_ascii=False, indent=2))

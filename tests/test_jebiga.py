@@ -23,10 +23,9 @@ class TestJEBIGA(unittest.TestCase):
         self.project.mkdir()
         self.runner = self.project / SKILL / "scripts/jebiga.py"
         self.first = self.project / ".jebiga/tasks/JEBIGA-001"
-        shutil.copytree(ROOT / SKILL, self.repo / SKILL)
+        for folder in (SKILL.parent, Path(".claude/skills")):
+            shutil.copytree(ROOT / folder, self.repo / folder, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(ROOT / "adapters", self.repo / "adapters", ignore=shutil.ignore_patterns("__pycache__"))
-        claude = Path(".claude/skills/jebiga")
-        shutil.copytree(ROOT / claude, self.repo / claude)
         shutil.copytree(ROOT / "roles", self.repo / "roles")
         shutil.copyfile(ROOT / "install.py", self.repo / "install.py")
         self.git("init", "-q")

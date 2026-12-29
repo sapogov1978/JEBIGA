@@ -11,6 +11,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = Path(".agents/skills/jebiga")
 CLAUDE = Path(".claude/skills/jebiga/SKILL.md")
+MODEL_SKILLS = [Path(folder) / "skills/jebiga-models/SKILL.md" for folder in (".agents", ".claude")]
 
 
 class ChatTests(unittest.TestCase):
@@ -33,7 +34,7 @@ class ChatTests(unittest.TestCase):
                 project.mkdir()
                 for _ in range(2):
                     self.command(ROOT / "install.py", project, *flags)
-                for path in (CLAUDE, SKILL / "SKILL.md", SKILL / "references/session.md"):
+                for path in (CLAUDE, SKILL / "SKILL.md", SKILL / "references/session.md", *MODEL_SKILLS):
                     self.assertEqual((project / path).is_file(), i < 2)
                     if i < 2:
                         self.assertEqual((project / path).read_bytes(), (ROOT / path).read_bytes())
@@ -41,6 +42,17 @@ class ChatTests(unittest.TestCase):
                     entry = (project / CLAUDE).read_text()
                     self.assertIn(".agents/skills/jebiga/SKILL.md", entry)
                     self.assertIn("$ARGUMENTS", entry)
+
+    def test_wizard_preserves_existing_skills_before_install(self):
+        for i, path in enumerate([*MODEL_SKILLS, Path(".claude/commands/jebiga-models.md")]):
+            project = self.folder / str(i)
+            target = project / path
+            target.parent.mkdir(parents=True)
+            target.write_text("custom")
+            self.assertIn("jebiga-models", self.command(ROOT / "install.py", project, fail=True))
+            self.assertEqual(target.read_text(), "custom")
+            self.assertFalse((project / SKILL).exists())
+            self.assertFalse((project / ".jebiga").exists())
 
     def test_legacy_command_is_not_shadowed(self):
         old = self.folder / ".claude/commands/jebiga.md"
@@ -81,6 +93,8 @@ class ChatTests(unittest.TestCase):
         with ZipFile(package) as z:
             self.assertEqual(z.read("JEBIGA/LICENSE"), (ROOT / "LICENSE").read_bytes())
             self.assertIn("JEBIGA/START.md", z.namelist())
+            for skill in MODEL_SKILLS:
+                self.assertEqual(z.read("JEBIGA/" + skill.as_posix()), (ROOT / skill).read_bytes())
             for example in (ROOT / "examples/handmade").iterdir():
                 if example.is_file() and example.suffix in {".md", ".json", ".c", ".py"}:
                     key = "JEBIGA/" + example.relative_to(ROOT).as_posix()
