@@ -1,12 +1,14 @@
 """Требования к заданиям, проверка доказательств и допуск исполнителей по ADR-0003."""
 
 from datetime import datetime, timezone
+from functools import cached_property
 from graphlib import CycleError, TopologicalSorter
 from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import re
 import tomllib
+from types import SimpleNamespace
 
 import runtime
 import workspace
@@ -26,6 +28,7 @@ def commands(parser):
     define.add_argument("--method", action="append", default=[], help="Добавить требования пакета из снимка команды")
     define.add_argument("--specialization", help="Файл решения о специализации в каталоге задачи")
     actions.add_parser("status", help="Показать допуски по всем заданиям")
+    actions.add_parser("prepare", help="Применить постоянное назначение из сценария").add_argument("work")
     delivery = actions.add_parser("delivery", help="Проверить исполнителя и получить результат его работы")
     delivery.add_argument("work")
     source = delivery.add_mutually_exclusive_group()
@@ -174,7 +177,8 @@ def read_definition(path, catalog_path, methods=(), *, task=None, extra_methods=
             raise ValueError("Для независимой проверки укажите другое задание.")
     if "runtime" in profile:
         rule = profile["runtime"]
-        if (not isinstance(rule, dict) or rule.keys() - {"tools", "local_only", "max_trial_ms"}
+        if (not isinstance(rule, dict) or rule.keys() - {"tools", "local_only", "max_trial_ms", "max_reasoning"}
+                or type(rule.get("max_reasoning", False)) is not bool
                 or type(rule.get("local_only", False)) is not bool
                 or type(rule.get("max_trial_ms", 1)) is not int or rule.get("max_trial_ms", 1) < 1):
             raise ValueError("Проверьте требования к среде исполнения.")
@@ -321,8 +325,9 @@ def read_log(task):
 class Registry:
     """Журнал одной задачи. Для каждого задания действует последний профиль."""
 
-    def __init__(self, task, identity, ledger, directory, employee_required, service=None):
+    def __init__(self, task, identity, ledger, directory, employee_required, service=None, *, standing=None):
         self.service = service
+        self.standing = standing
         self.employee_required = employee_required
         self.directory = directory
         self.task = task
@@ -343,9 +348,54 @@ class Registry:
         self.log.append(item)
         return item
 
+    def fixed_employee(self, work):
+        if self.standing and self.standing["work"] == work:
+            return self.standing["employee"]
+
+    @cached_property
+    def standing_profile(self):
+        rule = self.standing
+        folder = checked(self.task / "team")
+        profile, catalog = read_definition(folder / rule["profile"], folder / rule["catalog"], task=self.task)
+        if profile.get("role") != rule["role"] or profile["task"] != rule["work"]:
+            raise ValueError("Постоянное назначение расходится с профилем задания.")
+        return profile, catalog
+
+    def prepare(self, work):
+        """Подготовить закреплённого исполнителя без подбора, запуска или выдачи допуска."""
+        agent = self.fixed_employee(work)
+        if not agent:
+            raise ValueError("Для задания нет постоянного назначения.")
+        if agent not in self.directory.current:
+            raise ValueError(f"Для {work} настройте постоянного сотрудника {agent} и его модель.")
+        person = self.directory.check(agent)
+        profile, catalog = self.standing_profile
+        if person["role"] != profile["role"] or not self.identity(person["role"], agent)["member"]:
+            raise ValueError("Проверьте роль постоянного сотрудника.")
+        if work in self.profiles:
+            self.select(work)
+            if self.finished or self.withdrawal:
+                raise ValueError("Задание уже завершено или снято.")
+        self.define_profile(profile, catalog)
+        self.select(work)
+        self.check_basis()
+        current = self.candidates.get(agent)
+        new = not current or current.get("employee") != person["digest"]
+        if new:
+            current = self.candidate(SimpleNamespace(agent=agent, role=None, runtime=None, access=[],
+                                                    cost=None, availability=None, basis="Постоянное назначение команды"))
+        else:
+            self.check_runtime(current)
+        return dict(work=work, agent=agent, candidate=current["id"], new=new, required=self.req.required)
+
     def define(self, path, catalog_path, names=(), specialization=None):
         profile, catalog = read_definition(path, catalog_path, task=self.task, extra_methods=names,
                                            specialization=specialization)
+        if self.fixed_employee(profile["task"]) and self.standing_profile != (profile, catalog):
+            raise ValueError("Постоянное назначение требует полного профиля из сценария.")
+        return self.define_profile(profile, catalog)
+
+    def define_profile(self, profile, catalog):
         if "basis_refs" in profile:
             workspace.basis(self.task).check(profile["basis_refs"])
         work = profile["task"]
@@ -356,6 +406,7 @@ class Registry:
         else:
             row = self.event("define", work, revision=old["revision"] + 1 if old else 1,
                              profile=profile, catalog=catalog)
+            self.profiles[work] = row
         return dict(work=work, revision=row["revision"], **req.report())
 
     def select(self, work):
@@ -383,6 +434,9 @@ class Registry:
 
     def candidate(self, args):
         agent = text(args.agent, "agent", IDENT)
+        fixed = self.fixed_employee(self.work)
+        if fixed and fixed != agent:
+            raise ValueError("Задание закреплено за постоянным сотрудником.")
         person = self.directory.current.get(agent)
         if person:
             self.directory.check(agent)
@@ -400,6 +454,8 @@ class Registry:
                           runtime=runtime.profile(self.task.parents[1], args.runtime) if args.runtime else None,
                           availability=args.availability, cost=args.cost)
         self.identity(fields["role"], agent)
+        if fixed:
+            self.check_runtime(dict(fields, agent=agent))
         if any(row.get("agent") == agent and row.get("role") != fields["role"] for row in self.log):
             raise ValueError("В этой задаче идентификатор агента уже связан с другой ролью.")
         return self.event("candidate", self.work, revision=self.rev, agent=agent,
@@ -407,6 +463,13 @@ class Registry:
 
     def check_runtime(self, actor):
         config = actor.get("runtime")
+        fixed = self.fixed_employee(self.work)
+        if fixed:
+            if (fixed != actor["agent"] or actor["role"] != self.standing["role"]
+                    or not actor.get("employee") or self.standing_profile != (self.req.profile, self.req.catalog)):
+                raise ValueError("Сверьте постоянное назначение и профиль задания через qualify prepare.")
+            if set(self.req.profile.get("access", [])) - set(actor["access"]):
+                raise ValueError("У постоянного сотрудника нет требуемого класса доступа к модели.")
         if actor.get("employee"):
             person = self.directory.check(actor["agent"], actor["employee"])
             if any(person[key] != actor[key] for key in ("role", "runtime", "access")):
@@ -419,8 +482,14 @@ class Registry:
                 raise ValueError("Для этого задания нужен профиль среды исполнения.")
             return
         if runtime.profile(self.task.parents[1], config["name"]) != config:
+            if fixed:
+                raise ValueError("Среда или модель изменилась. Сверьте профиль постоянного сотрудника и его допуск.")
             raise ValueError("Среда или модель изменилась. Повторите подбор и испытание.")
         if rule:
+            if rule.get("max_reasoning") and not (
+                    config.get("reasoning") in ("max", "ultra")
+                    or "reasoning_max" in config["tools"] and config.get("reasoning") is None):
+                raise ValueError("Для задания нужен максимальный режим рассуждений модели.")
             if rule.get("local_only") and config["delivery"] != "local":
                 raise ValueError("Условие задания запрещает передачу данных внешней службе.")
             missing = set(rule.get("tools", [])) - set(config["tools"])
@@ -644,7 +713,8 @@ class Registry:
             return {}
         team = snapshot(self.task)
         library = practice.catalog(team.files if team else {})
-        reader = Registry(self.task, self.identity, self.ledger, self.directory, self.employee_required, self.service)
+        reader = Registry(self.task, self.identity, self.ledger, self.directory, self.employee_required, self.service,
+                          standing=self.standing)
         evidence = {}
         for name in names:
             item = practice.get(library, name)
@@ -764,8 +834,16 @@ class Registry:
     def admit(self, args):
         refs = getattr(args, "basis_ref", [])
         self.check_permission(self.work, refs)
-        report = self.compare()
-        chosen = next(p for p in report["candidates"] if p["agent"] == args.agent)
+        fixed = self.fixed_employee(self.work)
+        if fixed:
+            if args.agent != fixed or fixed not in self.candidates:
+                raise ValueError("Подготовьте постоянное назначение через qualify prepare.")
+            chosen = self.assess(self.candidates[fixed])
+            chosen["budget"] = self.ledger.evaluation(self.task.name, self.work, chosen["candidate"])
+            report = dict(standing=fixed, assessment=chosen, budget_version=self.ledger.version)
+        else:
+            report = self.compare()
+            chosen = next(p for p in report["candidates"] if p["agent"] == args.agent)
         if not chosen["eligible"]:
             raise ValueError("Допуск запрещён. " + json.dumps(chosen["gaps"], ensure_ascii=False))
         if any(self.outcomes.get(chosen["evidence"][name].get("issue"), {}).get("verdict") == "failed"
@@ -777,7 +855,7 @@ class Registry:
             raise ValueError("Проверьте бюджет. " + json.dumps(chosen["budget"], ensure_ascii=False))
         if self.ledger.work_reserve(self.task.name, self.work):
             raise ValueError("Закройте резерв до смены допуска.")
-        if args.agent not in report["recommended"]:
+        if not fixed and args.agent not in report["recommended"]:
             raise ValueError("Проверьте рекомендации по квалификации и смете.")
         return self.event("admit", self.work, revision=self.rev, agent=args.agent, role=chosen["role"],
                           runtime=chosen["runtime"], employee_version=chosen["employee_version"],
@@ -827,6 +905,8 @@ class Registry:
         self.check_basis()
         grant = self.admission
         if not grant:
+            if self.fixed_employee(self.work):
+                raise ValueError(f"Для {self.work} нет допуска. Проверьте квалификацию постоянного сотрудника.")
             raise ValueError(f"Для {self.work} нет допуска. Выполните compare и admit.")
         self.check_permission(self.work, grant.get("basis_refs", []))
         actor = self.candidates[grant["agent"]]
@@ -834,6 +914,8 @@ class Registry:
         if (not chosen["member"] or chosen["term"] != grant["term"] or not chosen["eligible"]
                 or actor["id"] != grant["candidate"] or any(
                     chosen["evidence"][name]["id"] != grant["evidence"].get(name) for name in self.req.required)):
+            if self.fixed_employee(self.work):
+                raise ValueError(f"Допуск для {self.work} утратил силу. Сверьте доказательства и обновите допуск.")
             raise ValueError(f"Допуск для {self.work} утратил силу. Повторите compare и admit.")
         return grant
 
@@ -886,6 +968,8 @@ class Registry:
         return result
 
     def run(self, args, accepted_review=None):
+        if args.action == "prepare":
+            return self.prepare(args.work)
         if args.action == "define":
             return self.define(args.profile, args.catalog, args.method, args.specialization)
         if args.action == "status":
@@ -930,7 +1014,8 @@ class Registry:
             peer = self.req.profile.get("review_work")
             details = {}
             if peer:
-                reviewer = Registry(self.task, self.identity, self.ledger, self.directory, self.employee_required, self.service)
+                reviewer = Registry(self.task, self.identity, self.ledger, self.directory, self.employee_required,
+                                    self.service, standing=self.standing)
                 reviewer.select(peer)
                 verifier = reviewer.authorized()
                 reviewer.ledger.require_funding(self.task.name, peer, verifier)

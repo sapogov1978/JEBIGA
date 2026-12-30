@@ -112,6 +112,8 @@ def combinations(choices, peers, roster, ledger, plan=None):
 
 def match(api, repo, rev, state, team, args):
     task = state.task
+    if len(args.works) == 1 and state.fixed_employee(args.works[0]):
+        raise ValueError("Исполнитель закреплён сценарием. Используйте qualify prepare без подбора.")
     roster = staffing.Roster(task, team)
     roles, topics = api.current_catalog(repo, rev, task)
     if len(set(args.works)) != len(args.works):
@@ -127,6 +129,8 @@ def match(api, repo, rev, state, team, args):
     eligible_roles = set()
     for work in args.works:
         state.select(work)
+        if state.fixed_employee(work):
+            continue
         eligible_roles.update(role for role, skills in declarations.items()
                               if state.req.profile.get("role", role) == role
                               and all(skills.get(k, 0) >= v for k, v in state.req.required.items()))
@@ -155,6 +159,8 @@ def match(api, repo, rev, state, team, args):
             except (ValueError, OSError):
                 pass  # Устаревший допуск не удерживает место за прежним исполнителем.
         for agent, employee in sorted(state.directory.current.items()):
+            if state.fixed_employee(work) and agent != state.fixed_employee(work):
+                continue
             role = employee["role"]
             if (role not in declarations or agent.casefold() == state.service.casefold()
                     or agent in virtual and (req.profile.get("role", role) != role

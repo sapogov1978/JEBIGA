@@ -1,9 +1,42 @@
 task = "DISCOVERY"
-decision = "interview-2"
+decision = "interview-3"
+role = "jebiga_business_analyst"
+access = ["flagship"]
+methods = [
+    "assumption_mapping",
+    "critical_incident",
+    "decision_tables",
+    "event_storming",
+    "example_mapping",
+    "five_whys",
+    "gap_analysis",
+    "jobs_to_be_done",
+    "laddering",
+    "pre_mortem",
+    "quality_attribute_scenarios",
+    "stakeholder_analysis",
+]
 result = "По итогам интервью составить описание проблемы. Учесть замечания и получить явное согласие заказчика на конкретную редакцию."
 
 [required]
-discovery = 2
+discovery = 3
+fact_checking = 3
+apply_assumption_mapping = 3
+apply_critical_incident = 3
+apply_decision_tables = 3
+apply_event_storming = 3
+apply_example_mapping = 3
+apply_five_whys = 3
+apply_gap_analysis = 3
+apply_jobs_to_be_done = 3
+apply_laddering = 3
+apply_pre_mortem = 3
+apply_quality_attribute_scenarios = 3
+apply_stakeholder_analysis = 3
+
+[runtime]
+max_reasoning = true
 
 [reasons]
 discovery = "Преждевременный выбор решения может изменить цель проекта."
+fact_checking = "Ошибка в основаниях задачи меняет требования и зависимые решения."

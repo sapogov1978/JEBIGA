@@ -12,6 +12,7 @@ import unittest
 from urllib.parse import urlsplit
 
 import test_releases
+from interview_fixture import register_principal
 
 sys.path.insert(0, str(test_releases.ROOT / "tools"))
 import check_methods
@@ -202,6 +203,8 @@ class TestService(unittest.TestCase):
 import json,sys
 r = json.load(sys.stdin)
 reply = dict(api=1, model=r["model"])
+if "reasoning" in r:
+    reply["reasoning"] = r["reasoning"]
 if r["action"] == "describe":
     reply.update(adapter="reader", engine="test", version="1.0.0", available=True, delivery="local", tools=[])
 else:
@@ -227,7 +230,7 @@ else:
     reply.update(id=r["id"], usage={}, result=json.dumps(result))
 print(json.dumps(reply))
 ''')
-            self.cli("runtime", "add", "local_reader", "--adapter", adapter, "--model", "test")
+            self.cli("runtime", "add", "local_reader", "--adapter", adapter, "--model", "test", "--reasoning", "max")
         q = ("qualify", c.first.name)
         for n, (work, path) in enumerate(knowledge.PROFILES.items()):
             agent = ("author", "checker")[n]
@@ -372,18 +375,15 @@ print(json.dumps(reply))
         q = ("qualify", new.name)
         folder = new / "team/methods/qualification"
         self.cli(*q, "define", folder / "discovery.toml", "--catalog", folder / "competencies.toml", "--method", "five_whys")
-        c.employee("analyst", test_releases.ANALYST)
+        register_principal(self.cli, new)
         staff = ("staff", new.name)
-        self.cli(*staff, "propose", "recruitment", test_releases.ANALYST, "--employee", "analyst",
-                 "--reason", "Проверка", "--stage", "Анализ", "--goal", "Проверка")
-        self.cli(*staff, "approve", "1", "--decision", "Одобрено")
-        candidate = (*q, "candidate", "DISCOVERY", "analyst", "--basis", "Интервью")
+        candidate = (*q, "candidate", "DISCOVERY", "interview_lead", "--basis", "Интервью")
         self.cli(*candidate)
-        self.cli(*q, "trial", "DISCOVERY", "analyst", fail=True)
+        self.cli(*q, "trial", "DISCOVERY", "interview_lead", fail=True)
         self.cli(*staff, "policy", "qualification_update", "automatic", "--decision", "Повторять испытания")
         self.cli(*candidate)
-        self.assertIn(revised["trial"], self.cli(*q, "trial", "DISCOVERY", "analyst"))
-        self.cli(*q, "admit", "DISCOVERY", "analyst", "--reason", "Без результата", fail=True)
+        self.assertIn(revised["trial"], self.cli(*q, "trial", "DISCOVERY", "interview_lead"))
+        self.cli(*q, "admit", "DISCOVERY", "interview_lead", "--reason", "Без результата", fail=True)
 
     def test_two_local_runs_then_no_repetition(self):
         self.provision(automated=True)
@@ -427,32 +427,30 @@ print(json.dumps(reply))
         self.cli("knowledge", "enable", "--trials", task.name, fail=True)
         staff = ("staff", task.name)
         self.cli(*staff, "policy", "qualification_update", "automatic", "--decision", "Проверять обновления")
-        self.cli("employee", "register", "expert", test_releases.ANALYST, "--runtime", "local_reader", "--basis", "Опрос")
-        self.cli(*staff, "propose", "recruitment", test_releases.ANALYST, "--employee", "expert",
-                 "--stage", "Опрос", "--goal", "Изучить причины", "--reason", "Опрос")
-        self.cli(*staff, "approve", "2", "--decision", "Согласовано")
+        self.cli("employee", "register", "interview_lead", test_releases.ANALYST, "--runtime", "local_reader",
+                 "--access", "flagship", "--basis", "Опрос")
         folder = task / "team/methods/qualification"
         q = ("qualify", task.name)
         self.cli(*q, "define", folder / "discovery.toml", "--catalog", folder / "competencies.toml", "--method", "five_whys")
-        self.cli(*q, "candidate", "DISCOVERY", "expert", "--basis", "Проверка источников")
+        self.cli(*q, "candidate", "DISCOVERY", "interview_lead", "--basis", "Проверка источников")
         self.cli("knowledge", "enable", "--trials", task.name)
         self.cli("knowledge", "sync")
         results = json.loads(self.cli("knowledge", "sync"))["trials"]
         self.assertEqual(len(results), 1)
         row = next(iter(results.values()))
         self.assertEqual(row["status"], "awaiting_hr", row)
-        self.cli(*q, "admit", "DISCOVERY", "expert", "--reason", "Нет оценки", fail=True)
+        self.cli(*q, "admit", "DISCOVERY", "interview_lead", "--reason", "Нет оценки", fail=True)
         (task / "report.md").write_text("Найден общий источник.")
-        for skill in ("apply_five_whys", "discovery"):
-            self.cli(*q, "record", "DISCOVERY", "expert", skill, "2", "pass", "--reviewer", "jebiga_staffing",
+        for skill in tomllib.loads((folder / "discovery.toml").read_text())["required"]:
+            self.cli(*q, "record", "DISCOVERY", "interview_lead", skill, "3", "pass", "--reviewer", "jebiga_staffing",
                      "--proof", "report.md", "--observed", "Сверены источники", "--run-id", row["receipt"])
-        self.cli(*q, "admit", "DISCOVERY", "expert", "--reason", "Испытание пройдено")
-        self.assertIn("expert", self.cli("method", task.name, "grant", "five_whys", "DISCOVERY"))
-        self.cli(*q, "candidate", "DISCOVERY", "expert", "--basis", "Повторный подбор после согласования")
+        self.cli(*q, "admit", "DISCOVERY", "interview_lead", "--reason", "Испытание пройдено")
+        self.assertIn("interview_lead", self.cli("method", task.name, "grant", "five_whys", "DISCOVERY"))
+        self.cli(*q, "candidate", "DISCOVERY", "interview_lead", "--basis", "Повторный подбор после согласования")
         self.assertEqual(len(json.loads(self.cli("knowledge", "sync"))["trials"]), 1)
         history = json.loads(self.cli(*q, "history", "DISCOVERY"))
         self.assertEqual(sum(r["action"] == "issue" for r in history), 1)
-        self.cli(*q, "admit", "DISCOVERY", "expert", "--reason", "Прежняя оценка достаточна")
+        self.cli(*q, "admit", "DISCOVERY", "interview_lead", "--reason", "Прежняя оценка достаточна")
         self.cli("knowledge", "disable")
         self.cli("knowledge", "sync", fail=True)
 
@@ -486,12 +484,12 @@ print(json.dumps(reply))
     def test_publisher_and_two_independent_projects(self):
         self.provision()
         active = self.project("exhibition")
-        active.admit_analyst(method="five_whys")
+        active.admit_analyst()
         remote = self.project("spacecraft", with_staff=False)
         writer = "jebiga_technical_writer"
         active.run_cli(active.cli, "new", "--team", "analysis")
         (active.first.parent / "JEBIGA-002" / "result.md").write_text("Завершено")
-        files = [active.first / "qualifications.json", active.first / "staffing.json",
+        files = [active.first / "qualifications.json", active.project / ".jebiga/employees.json",
                  active.first / "team/methods/interview/analysis/five_whys.expertise"]
         previous = [file.read_bytes() for file in files]
         self.cli("knowledge", "enable")
@@ -502,11 +500,11 @@ print(json.dumps(reply))
         self.assertEqual(report["projects"]["spacecraft"]["delivered"], 1)
         self.assertEqual(self.inbox(active, task="JEBIGA-002"), [])
         self.assertTrue(self.inbox(remote, writer))
-        self.assertNotIn("analyst_a", json.dumps(report))
+        self.assertNotIn("interview_lead", json.dumps(report))
         (row,) = self.inbox(active)
         self.assertEqual(row["sender"], "!management")
         (notice,) = json.loads(row["body"])["changes"]
-        self.assertEqual(notice["employees"], {"DISCOVERY": "analyst_a"})
+        self.assertEqual(notice["employees"], {"DISCOVERY": "interview_lead"})
         self.assertEqual(notice["current"], notice["available"])
         active.run_cli(active.cli, "message", active.first.name, "ack", "jebiga_staffing", str(row["id"]))
         active.run_cli(active.cli, "message", active.first.name, "send", "--from", "!management",
@@ -530,7 +528,9 @@ print(json.dumps(reply))
         self.assertEqual(len(self.inbox(active, "jebiga_project_manager")), 2)
         self.assertEqual(len(self.inbox(remote, writer)), 2)
         self.assertEqual(previous, [file.read_bytes() for file in files])
-        (status,) = json.loads(active.run_cli(active.cli, "knowledge", "qualifications", active.first.name))
+        statuses = json.loads(active.run_cli(active.cli, "knowledge", "qualifications", active.first.name))
+        self.assertEqual(len(statuses), 12)
+        (status,) = [item for item in statuses if item["method"] == "five_whys"]
         self.assertEqual(status["admission"], "admitted")
         self.assertEqual(status["assigned"], initial)
         self.assertEqual(status["shared"], revised)
@@ -540,9 +540,11 @@ print(json.dumps(reply))
         self.assertFalse((active.project / ".jebiga/method-watch/decisions.json").exists())
         active.run_cli(active.cli, "method", active.first.name, "grant", "five_whys", "DISCOVERY")
         (active.first / "check.md").write_text("Материалы изменились.")
-        (status,) = json.loads(active.run_cli(active.cli, "knowledge", "qualifications", active.first.name))
+        statuses = json.loads(active.run_cli(active.cli, "knowledge", "qualifications", active.first.name))
+        self.assertEqual(len(statuses), 12)
+        (status,) = [item for item in statuses if item["method"] == "five_whys"]
         self.assertEqual(status["admission"], "blocked")
-        self.assertEqual(status["employee"], "analyst_a")
+        self.assertEqual(status["employee"], "interview_lead")
         self.assertEqual(status["shared"], revised)
         active.run_cli(active.cli, "knowledge", "unsubscribe")
         self.assertNotIn("exhibition", json.loads(self.cli("knowledge", "dispatch"))["projects"])

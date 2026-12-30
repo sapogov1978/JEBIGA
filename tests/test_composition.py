@@ -92,7 +92,7 @@ class TestComposition(unittest.TestCase):
     def test_check_requirements_before_installing(self):
         self.cli("install-roles", self.case.package)
         args = ("compose", "study", "--goal", "Уточнить задачу", "--entry", "jebiga_qa")
-        self.cli(*args, "--part", "interview", "--service", "jebiga_staffing", fail=True)
+        self.cli(*args, "--part", "interview", fail=True)
         self.cli(*args, "--part", "coordination", fail=True)
         self.cli(*args, "--publication", "../presentation", fail=True)
         self.cli(*args, "--publication", "offer", "--publication", "offer", fail=True)

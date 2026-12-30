@@ -14,7 +14,7 @@ from .staffing import MODES, PERMISSIONS
 from . import knowledge, editions, selection, effectiveness, facts, workplan
 
 
-TEAM_FIELDS = {*governance.FLAGS, "audit", "staffing", "qualification_required", "handoff"}
+TEAM_FIELDS = {*governance.FLAGS, "audit", "staffing", "qualification_required", "handoff", "standing"}
 NAME = "management"
 GUIDE = ".agents/skills/jebiga/references/management.md"
 API = 1
@@ -23,7 +23,7 @@ API = 1
 def connect(core):
     global api
     if core.version_key(core.CORE_VERSION) < (0, 27, 0):
-        raise ValueError("Для management 0.38.0 установите JEBIGA Core 0.27.0 или новее.")
+        raise ValueError("Для management 0.39.0 установите JEBIGA Core 0.27.0 или новее.")
     core.workspace.GUARDS["fact"] = facts.guard
     api = core
 
@@ -162,6 +162,17 @@ def dispatch(repo, args):
 
 
 def validate_team(config, entry, members):
+    if "standing" in config:
+        rule = config["standing"]
+        if (not isinstance(rule, dict) or set(rule) != {"role", "work", "employee", "profile", "catalog"}
+                or not config.get("qualification_required") or "staffing" not in config
+                or field(rule, "role", ROLE) not in members):
+            raise ValueError("Проверьте постоянное назначение, состав и правила допуска команды.")
+        for key in ("work", "employee"):
+            field(rule, key, qualification.IDENT)
+        for key in ("profile", "catalog"):
+            if not teams.relative(field(rule, key)).startswith("methods/"):
+                raise ValueError("Для постоянного назначения используйте профиль и каталог из methods.")
     if type(config.get("qualification_required", False)) is not bool:
         raise ValueError("Поле qualification_required принимает true или false.")
     if "handoff" in config:
@@ -191,6 +202,8 @@ def validate_team(config, entry, members):
     governance.validate(config)
     if "audit" in config:
         audit.validate(config, entry, members)
+        if "standing" in config and any(config["standing"][k] == config["audit"][k] for k in ("work", "role")):
+            raise ValueError("Постоянное назначение не должно заменять независимый аудит.")
 
 
 def services(team):
@@ -337,7 +350,8 @@ def registry(repo, task, rev, ledger=None):
 
     return qualification.Registry(task, identity, ledger or budget.Ledger(api.STATE), directory,
                                   bool(roster and roster.rules.get("employee_required")),
-                                  roster.rules["service"] if roster else None)
+                                  roster.rules["service"] if roster else None,
+                                  standing=team.config.get("standing") if team else None)
 
 
 def manage_budget(repo, args):
@@ -400,6 +414,10 @@ def delivery(repo, task, rev, state, args):
     methods = {row["skill"]: sorted(row["methods"]) for row in state.log
                if row["action"] == "record" and row["id"] in grant["evidence"].values()}
     result = dict(binding, role=args.role, required=state.req.profile["required"],
+                  access=state.candidates[grant["agent"]]["access"],
+                  model=config["model"] if config else None, reasoning=config.get("reasoning") if config else None,
+                  standing=state.fixed_employee(args.work) == grant["agent"],
+                  max_reasoning=state.req.profile.get("runtime", {}).get("max_reasoning", False),
                   methods=methods, delivery="run" if config else "message")
     if args.run is None and args.message is None:
         return result
@@ -425,7 +443,7 @@ def delivery(repo, task, rev, state, args):
 
 
 def qualify(repo, task, rev, args):
-    if args.action in ("candidate", "trial", "admit", "finish"):
+    if args.action in ("candidate", "trial", "admit", "finish", "prepare"):
         require_handoff(task, teams.snapshot(task), None if args.action == "finish" else args.work)
     state = registry(repo, task, rev)
     if args.action == "delivery":
@@ -454,8 +472,8 @@ def qualify(repo, task, rev, args):
             raise ValueError("Аудитор не участвует в подготовке проверяемых материалов.")
     if args.action == "define":
         require_handoff(task, teams.snapshot(task), result["work"])
-    if args.action == "candidate":
-        knowledge.examine(api, state, team, args.agent)
+    if args.action == "candidate" or (args.action == "prepare" and result["new"]):
+        knowledge.examine(api, state, team, result["agent"])
     if len(state.log) != count:
         api.write_atomic(task / "qualifications.json", json.dumps(state.log, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -559,7 +577,7 @@ def before_brief(repo, task, rev, args, config=None, *, state=None):
             library = practice.catalog(team.files if team else {})
             for name in state.req.profile["methods"]:
                 item = practice.get(library, name)
-                practice.grant(state, item, work)
+                practice.validate_profile(state.req.profile, item, work)
                 print(f"Методика {name} · {item.get('title', item.get('description'))} · {item['version']}")
                 procedure = item["practice"]
                 for field in ("principle", "terms", "inputs", "limits", "fallback"):

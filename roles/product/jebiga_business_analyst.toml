@@ -12,4 +12,4 @@ developer_instructions = """
 
 [capabilities]
 discovery = 3
-fact_checking = 2
+fact_checking = 3

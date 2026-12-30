@@ -146,16 +146,19 @@ def bind(profile, methods):
         profile.setdefault("reasons", {})[skill] = item["trial"] + " " + item["practice"]["pass"]
 
 
-def grant(state, item, work, *, completed=False, review=False):
-    state.select(text(work, "work", IDENT))
-    record = state.authorized()
-    profile = state.req.profile
+def validate_profile(profile, item, work, *, review=False):
     skill = item["practice"]["skill"]
     if review and profile["required"].get(skill, 0) < 3:
         raise ValueError(f"Для независимой проверки требуется {skill} уровня 3.")
     if (profile.get("conditions", {}).get(skill) != digest(item)
             or any(profile["required"].get(k, 0) < v for k, v in item["required"].items())):
         raise ValueError(f"Для {work} подтвердите компетенцию {skill} по этой редакции через qualify define --method.")
+
+
+def grant(state, item, work, *, completed=False, review=False):
+    state.select(text(work, "work", IDENT))
+    record = state.authorized()
+    validate_profile(state.req.profile, item, work, review=review)
     if state.finished:
         if not completed or proof(state.task, state.finished["proof"]) != state.finished["checksum"]:
             raise ValueError("Задание завершено или его результат изменился.")

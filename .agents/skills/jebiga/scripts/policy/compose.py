@@ -26,6 +26,7 @@ FIELDS = {
     "qualification_required",
     "service_required",
     "handoff",
+    "standing",
     "expertise",
     "audit",
 }
@@ -262,11 +263,15 @@ def build(args, read, extensions=None):
         for key in governance.FLAGS:
             if data.get(key):
                 config[key] = True
-        for key in ("audit", "handoff"):
+        for key in ("audit", "handoff", "standing"):
             if key in data:
                 if key in rules or not isinstance(data[key], dict):
                     raise ValueError("Проверьте правило " + key)
                 rules[key] = data[key]
+        if "standing" in data:
+            role = teams.field(data["standing"], "role", teams.ROLE)
+            if role not in config["members"]:
+                config["members"] = [*config["members"], role]
         assignments = data.get("expertise", {})
         if not isinstance(assignments, dict) or any(not teams.ROLE.fullmatch(role) for role in assignments):
             raise ValueError("Проверьте раздел expertise.")
@@ -346,6 +351,8 @@ def build(args, read, extensions=None):
     for rule in ("profile", "catalog"):
         if "audit" in rules and rules["audit"][rule] not in team.files:
             raise ValueError("Нет материала для аудита — " + rule)
+        if "standing" in rules and rules["standing"][rule] not in team.files:
+            raise ValueError("Нет материала для постоянного назначения — " + rule)
     return team, added
 
 

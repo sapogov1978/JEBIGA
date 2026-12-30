@@ -70,7 +70,7 @@ class TestAudit(unittest.TestCase):
             "Испытана",
         )
         case.propose("recruitment", ROLE, "--employee", "iris")
-        case.staff("approve", "2", "--decision", "Проверить независимо")
+        case.staff("approve", "1", "--decision", "Проверить независимо")
 
     def cli(self, *args, **kwargs):
         return self.case.run_cli(self.case.cli, *args, **kwargs)
@@ -174,7 +174,7 @@ class TestAudit(unittest.TestCase):
         self.audit("decide", "1", "proceed", "--statement", "Принимаю риски. Начинайте", "--accept-risks")
         if managed:
             self.assertEqual(json.loads(self.cli(*command, "handoff"))["tasks"][0]["id"], "ROUTE")
-            self.assertIn("analyst_a", self.audit("show")["latest"]["authors"])
+            self.assertIn("interview_lead", self.audit("show")["latest"]["authors"])
         self.assertIsNone(self.audit("show")["blocked"])
         self.assertEqual(len(self.audit("history")[0]["decisions"]), 2)
         self.assertIn("Дефицит", self.cli("context", task))
@@ -215,7 +215,7 @@ class TestAudit(unittest.TestCase):
             "Кандидат",
         )
         self.case.propose("recruitment", ROLE, "--employee", "sub")
-        self.case.staff("approve", "3", "--decision", "Проверить")
+        self.case.staff("approve", "2", "--decision", "Проверить")
         self.audit(
             "open",
             "requested",

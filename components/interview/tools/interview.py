@@ -204,20 +204,26 @@ def project_command(task, action, *args):
 
 def analyst(task, *source):
     result = json.loads(project_command(task, "qualify", "delivery", "DISCOVERY", *source))
-    if (result["role"] != techniques.ROLE or result["required"].get("discovery", 0) < 2
-            or "requirements_interview" not in result["methods"].get("discovery", [])):
-        raise ValueError("Для DISCOVERY нужен бизнес-аналитик с discovery уровня 2 и requirements_interview.")
+    if (result["role"] != techniques.ROLE or not result.get("standing") or result["delivery"] != "run"
+            or "flagship" not in result.get("access", []) or not result.get("max_reasoning")):
+        raise ValueError("Для DISCOVERY нужен постоянный аналитик с флагманской моделью и максимальным режимом рассуждений.")
+    skills = {"discovery": "requirements_interview", "fact_checking": "fact_checking"}
+    for name, item in techniques.catalog().items():
+        skills[item["practice"]["skill"]] = name
+    missing = [skill for skill, name in skills.items() if result["required"].get(skill) != 3
+               or name not in result["methods"].get(skill, [])]
+    if missing:
+        raise ValueError("Подтвердите уровень 3 для компетенций — " + ", ".join(missing))
     return result
 
 
 def analyst_batch(task, reference, pause):
-    if not isinstance(reference, dict) or set(reference) not in ({"run"}, {"message"}):
-        raise ValueError("Нужен номер рабочего запуска или сообщения аналитика с допуском DISCOVERY.")
-    key, value = next(iter(reference.items()))
-    if ((key == "run" and (not isinstance(value, str) or not re.fullmatch("[0-9a-f]{32}", value)))
-            or (key == "message" and (type(value) is not int or value < 1))):
+    if not isinstance(reference, dict) or set(reference) != {"run"}:
+        raise ValueError("Нужен номер рабочего запуска постоянного аналитика с допуском DISCOVERY.")
+    value = reference["run"]
+    if not isinstance(value, str) or not re.fullmatch("[0-9a-f]{32}", value):
         raise ValueError("Проверьте ссылку на результат аналитика.")
-    result = analyst(task, "--" + key, str(value))
+    result = analyst(task, "--run", value)
     batch = json.loads(result.pop("body"))
     if (not isinstance(batch, dict) or type(batch.get("admission")) is not int
             or batch["admission"] != result["admission"] or type(batch.get("version")) is not int):
@@ -228,7 +234,8 @@ def analyst_batch(task, reference, pause):
             raise ValueError("Для продолжения аналитик должен сверить граф и указать текущую паузу.")
     elif fields not in ({"changes"}, {"draft"}):
         raise ValueError("Аналитик передаёт изменения графа или черновик отдельным пакетом.")
-    batch["author"] = {k: result[k] for k in ("agent", "role", "employee_version", "work", "revision", "admission", key)}
+    batch["author"] = {k: result[k] for k in ("agent", "role", "employee_version", "work", "revision", "admission",
+                                             "run", "model", "reasoning")}
     return batch
 
 
@@ -802,8 +809,10 @@ def prompt(task, state):
         raise ValueError("Нет активного вопроса для отправки.")
     node = state["nodes"][state["pending"]]
     author = node.get("author", {})
-    live = analyst(task)
-    if not author or any(author[k] != live[k] for k in ("agent", "admission", "employee_version", "revision")):
+    if not re.fullmatch("[0-9a-f]{32}", author.get("run", "")):
+        raise ValueError("Для отправки вопроса нужен рабочий запуск аналитика.")
+    live = analyst(task, "--run", author["run"])
+    if any(author.get(k) != live[k] for k in ("agent", "admission", "employee_version", "revision", "model", "reasoning")):
         raise ValueError("Верните вопрос назначенному аналитику для повторной проверки.")
     return node["question"]
 
@@ -858,10 +867,13 @@ def main():
         state = run(db, batch, args.command == "history", localized=localized, task=task, action=args.command)
         if args.command == "start":
             try:
+                if "pause" not in state and not state["approved"] and not state.get("method_changed"):
+                    state["assignment"] = json.loads(project_command(task, "qualify", "prepare", "DISCOVERY"))
                 state["access"] = dict(status="admitted", **analyst(task))
             except (ValueError, OSError) as error:
                 state["access"] = dict(status="blocked", work="DISCOVERY", reason=str(error))
-            state["can_interview"] = state["access"]["status"] == "admitted" and "pause" not in state
+            state["can_interview"] = (state["access"]["status"] == "admitted" and "pause" not in state
+                                          and not state["approved"] and not state.get("method_changed"))
             sources = method_sources.refresh(task, offline=args.offline or not state["can_interview"])
             state["source_review"] = {key: row["status"] for key, row in sources["sources"].items()
                                       if row["status"] != "current"}

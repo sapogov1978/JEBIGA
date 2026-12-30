@@ -16,6 +16,12 @@ class TestPublications(unittest.TestCase):
         case.setUp()
         self.task = case.first
 
+    def recruit(self, role, agent, decision):
+        request = self.case.propose("recruitment", role, "--employee", agent)
+        number, status = request.strip().splitlines()[-1].split()
+        self.assertEqual(status, "pending")
+        self.case.staff("approve", number.removeprefix("#"), "--decision", decision)
+
     def setup_documents(self, name, *formats, picks=()):
         case = self.case
         case.staffed_project(name, "Подготовить материалы выставки", test_releases.ANALYST,
@@ -28,8 +34,7 @@ class TestPublications(unittest.TestCase):
         self.plan("outline", EXAMPLE / "outline.json", "--base", "0")
         self.assertEqual(set(self.plan("formats")), set(formats))
 
-        case.propose("recruitment", "jebiga_qa", "--employee", "observer")
-        case.staff("approve", "2", "--decision", "Назначить наблюдателя")
+        self.recruit("jebiga_qa", "observer", "Назначить наблюдателя")
         q = (case.cli, "qualify", self.task.name)
         catalog = self.task / "team/methods/qualification/competencies.toml"
         case.run_cli(*q, "define", EXAMPLE / "verification.toml", "--catalog", catalog)
@@ -121,13 +126,12 @@ class TestPublications(unittest.TestCase):
         for prefix in ("", "verify_"):
             c.run_cli(*q, "define", methods / "publishing" / (prefix + name + ".toml"),
                       "--catalog", methods / "qualification/competencies.toml")
-        for number, code, agent, role in (
-            ("3", work, "layout_author", "jebiga_information_designer"),
-            ("4", peer, "layout_checker", "jebiga_publication_reviewer"),
+        for code, agent, role in (
+            (work, "layout_author", "jebiga_information_designer"),
+            (peer, "layout_checker", "jebiga_publication_reviewer"),
         ):
             c.employee(agent, role)
-            c.propose("recruitment", role, "--employee", agent)
-            c.staff("approve", number, "--decision", "Проверить материалы выставки")
+            self.recruit(role, agent, "Проверить материалы выставки")
             c.run_cli(*q, "candidate", code, agent, "--basis", "Подготовка материалов выставки")
             c.issue(code, agent, "Можно ли принять PDF после просмотра HTML?")
             proof = code + ".md"
@@ -250,7 +254,7 @@ class TestPublications(unittest.TestCase):
         self.assertEqual(self.plan("build")["edition"], 1)
         self.plan("handoff", fail=True)
         doc = json.loads((self.task / "business-plan.json").read_text())
-        self.assertEqual(doc["chapters"][0]["author"], "analyst_a")
+        self.assertEqual(doc["chapters"][0]["author"], "interview_lead")
         self.assertEqual(doc["chapters"][2]["author"], "observer")
         self.assertEqual(doc["outline"]["problem"]["path"], "problem-v1.md")
         self.assertEqual(doc["tasks"][1]["depends"], ["ROUTE"])
@@ -292,7 +296,7 @@ class TestPublications(unittest.TestCase):
             "Группа ждёт",
             "observations.md",
             "EUR",
-            "analyst_a",
+            "interview_lead",
             "Учебный журнал",
             "Как сократить очередь",
         ):

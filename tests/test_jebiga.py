@@ -9,7 +9,7 @@ import tempfile
 import tomllib
 import unittest
 
-from interview_fixture import admit_manual, message
+from interview_fixture import admit_principal, message, run_ref
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -213,9 +213,9 @@ class TestJEBIGA(unittest.TestCase):
     def test_discovery_qualification_for_initial_member(self):
         self.assemble("admission", "Проверить допуск к интервью", "--member", "jebiga_business_analyst", "--part", "interview")
         self.jebiga("new")
-        admit_manual(self, self.jebiga, self.first)
+        admit_principal(self, self.jebiga, self.first)
 
-    def test_interview_pauses_before_admission_and_requires_an_analyst_message(self):
+    def test_interview_pauses_before_admission_and_requires_an_analyst_run(self):
         self.assemble("arrival", "Разобрать выдачу заказов", "--member", "jebiga_business_analyst",
                       "--part", "interview", "--part", "management_methods")
         self.jebiga("new")
@@ -240,7 +240,7 @@ class TestJEBIGA(unittest.TestCase):
         self.assertEqual(paused["version"], 0)
         self.call(*script, "prompt", fail=True)
         self.call(*script, "resume", stdin='{"message":1}', fail=True)
-        admit_manual(self, self.jebiga, self.first)
+        admit_principal(self, self.jebiga, self.first)
         paused = start()
         self.assertFalse(paused["can_interview"])
         proposal["admission"] = paused["access"]["admission"]
@@ -248,23 +248,23 @@ class TestJEBIGA(unittest.TestCase):
         del resume["changes"]
         for sender in ("jebiga_business_analyst", "jebiga_staffing"):
             self.call(*script, "resume", stdin=message(self.jebiga, self.first, resume, sender), fail=True)
-        self.call(*script, "resume", stdin=message(self.jebiga, self.first, dict(resume, resume="old")), fail=True)
-        pre_pause = message(self.jebiga, self.first, proposal)
+        self.call(*script, "resume", stdin=run_ref(self.jebiga, self.first, dict(resume, resume="old")), fail=True)
+        pre_pause = run_ref(self.jebiga, self.first, proposal)
         self.call(*script, "record", stdin=pre_pause, fail=True)
-        ref = message(self.jebiga, self.first, resume)
+        ref = run_ref(self.jebiga, self.first, resume)
         self.call(*script, "resume", stdin=ref)
         self.assertTrue(start()["can_interview"])
         self.call(*script, "record", stdin=pre_pause, fail=True)
         self.call(*script, "resume", stdin=ref, fail=True)
         proposal["version"] = 1
         self.call(*script, "record", stdin=json.dumps(proposal), fail=True)
-        self.call(*script, "record", stdin=message(self.jebiga, self.first, dict(proposal, admission=0)), fail=True)
-        ref = message(self.jebiga, self.first, proposal)
+        self.call(*script, "record", stdin=run_ref(self.jebiga, self.first, dict(proposal, admission=0)), fail=True)
+        ref = run_ref(self.jebiga, self.first, proposal)
         self.call(*script, "record", stdin=json.dumps(dict(json.loads(ref), **proposal)), fail=True)
         self.call(*script, "record", stdin=ref)
         self.call(*script, "record", stdin=ref, fail=True)
         self.assertEqual(start()["version"], 2)
-        self.assertEqual(json.loads(self.call(*script, "history"))[-1]["author"]["agent"], "ba1")
+        self.assertEqual(json.loads(self.call(*script, "history"))[-1]["author"]["agent"], "interview_lead")
 
     def test_local_role_trial_and_installed_interview(self):
         self.assemble("prototype", "Проверить замысел игры", "--member", "jebiga_business_analyst", "--part", "interview")
@@ -280,9 +280,9 @@ class TestJEBIGA(unittest.TestCase):
         state = json.loads(self.call(*cmd))
         data = dict(method=state["method"], version=0, changes=[{"op": "profile", "name": "game"}])
         self.call(*cmd, "record", stdin=json.dumps(data), fail=True)
-        admit_manual(self, self.jebiga, self.first)
+        admit_principal(self, self.jebiga, self.first)
         data["admission"] = json.loads(self.call(*cmd, "start", "--offline"))["access"]["admission"]
-        self.call(*cmd, "record", stdin=message(self.jebiga, self.first, data))
+        self.call(*cmd, "record", stdin=run_ref(self.jebiga, self.first, data))
         self.assertIn("control", json.loads(self.call(*cmd))["missing"])
         method = self.first / "team/methods/interview/requirements_interview.expertise"
         old = method.read_text()
@@ -312,9 +312,9 @@ class TestJEBIGA(unittest.TestCase):
         state = json.loads(self.call(*cmd))
         self.assertNotIn("custody", state["missing"])
         batch = dict(version=0, method=state["method"], changes=[dict(op="profile", name="museum")])
-        admit_manual(self, self.jebiga, self.first)
+        admit_principal(self, self.jebiga, self.first)
         batch["admission"] = json.loads(self.call(*cmd, "start", "--offline"))["access"]["admission"]
-        active = json.loads(self.call(*cmd, "record", stdin=message(self.jebiga, self.first, batch)))
+        active = json.loads(self.call(*cmd, "record", stdin=run_ref(self.jebiga, self.first, batch)))
         self.assertIn("custody", active["missing"])
         self.assertEqual(active["guidance"], {"museum": profile["guidance"]})
         game = profiles / "game.json"

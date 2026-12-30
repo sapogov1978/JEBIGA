@@ -166,7 +166,7 @@ class AnalysisTests(unittest.TestCase):
         )
         brief = case.run_cli(case.cli, "brief", "JEBIGA-001", test_releases.ANALYST)
         self.assertIn("five_whys", brief)
-        self.assertNotIn("jobs_to_be_done (", brief)
+        self.assertIn("jobs_to_be_done (", brief)
 
     def test_source_change_and_network_failure_recheck(self):
         data = techniques.catalog()

@@ -6,6 +6,7 @@ import sys
 import unittest
 
 import test_releases
+from interview_fixture import register_principal
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "components/interview/tools"))
@@ -346,6 +347,47 @@ class TestInterview(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT * FROM revisions").fetchall(), [row])
         self.assertEqual(interview.run(self.db)["pause"], state["pause"])
 
+    def test_standing_assignment_never_substitutes_a_cheaper_or_manual_analyst(self):
+        case = test_releases.TestReleases()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.staffed_project("service", "Выяснить причину задержки", parts=("interview",))
+        script = case.first / "team/tools/interview.py"
+
+        def cli(*args, **kwargs):
+            return case.run_cli(case.cli, *args, **kwargs)
+
+        def start():
+            state = json.loads(case.run_cli(script, "start", "--offline"))
+            self.assertFalse(state["can_interview"])
+            self.assertEqual(state["version"], 0)
+            return state
+
+        self.assertIn("interview_lead", start()["access"]["reason"])
+        case.employee("other", test_releases.ANALYST)
+        case.propose("recruitment", test_releases.ANALYST, "--employee", "other", fail=True)
+        register_principal(cli, case.first, mode="low", access=False)
+        self.assertIn("класса", start()["access"]["reason"])
+        revise = ("employee", "revise", "interview_lead", "--access", "flagship", "--basis", "Проверка")
+        cli(*revise, "--runtime", "local_reader")
+        self.assertIn("максимальный", start()["access"]["reason"])
+        cli(*revise, "--manual")
+        self.assertIn("профиль среды", start()["access"]["reason"])
+        cli("runtime", "add", "top", "--adapter", case.first / "reader.py", "--model", "test", "--reasoning", "max")
+        cli(*revise, "--runtime", "top")
+        self.assertTrue(start()["assignment"]["new"])
+        self.assertFalse(start()["assignment"]["new"])
+        blocked = case.staff("match", "DISCOVERY", "--issuer", "jebiga_staffing", fail=True)
+        self.assertIn("qualify prepare", blocked)
+        self.assertFalse((case.first / "runs").exists())
+        history = json.loads(cli("qualify", case.first.name, "history", "DISCOVERY"))
+        self.assertEqual([row["action"] for row in history], ["define", "candidate"])
+        folder = case.first / "team/methods/qualification"
+        weak = case.first / "weak.toml"
+        weak.write_text((folder / "discovery.toml").read_text().replace("discovery = 3", "discovery = 2"))
+        cli("qualify", case.first.name, "define", weak, "--catalog", folder / "competencies.toml", fail=True)
+        case.propose("release", test_releases.ANALYST, "--employee", "interview_lead", fail=True)
+
     def test_installed_interview_only_accepts_results_of_current_work(self):
         case = test_releases.TestReleases()
         self.addCleanup(case.doCleanups)
@@ -357,7 +399,7 @@ class TestInterview(unittest.TestCase):
         bypass = dict(base, changes=[question("goal"), answer("goal", "Выдача заказа")])
         for data in (bypass, dict(base, draft=draft()), dict(base, changes=[wrap("W")]), {"run": "0" * 32}):
             case.run_cli(script, "record", stdin=json.dumps(data), fail=True)
-        case.admit_analyst(method="example_mapping")
+        case.admit_analyst()
         case.run_cli(script, "record", stdin=case.analyst_run(**bypass), fail=True)
         self.assertEqual(json.loads(case.run_cli(script))["version"], 0)
         receipt = case.analyst_run(**base, changes=[question("goal"), ask("goal")])
@@ -368,6 +410,11 @@ class TestInterview(unittest.TestCase):
         case.run_cli(script, "record", stdin=receipt)
         case.run_cli(script, "record", stdin=receipt, fail=True)
         self.assertEqual(case.run_cli(script, "prompt").strip(), question("goal")["question"])
+        path = case.first / "runs" / (json.loads(receipt)["run"] + ".json")
+        original = path.read_bytes()
+        path.unlink()
+        case.run_cli(script, "prompt", fail=True)
+        path.write_bytes(original)
         case.run_cli(script, "pause", stdin=json.dumps(dict(version=1, note="Уже заданный вопрос")))
         state = json.loads(case.run_cli(script))
         case.run_cli(script, "prompt", fail=True)
@@ -377,7 +424,7 @@ class TestInterview(unittest.TestCase):
         self.assertEqual(case.run_cli(script, "prompt").strip(), question("goal")["question"])
         state = case.record_interview(changes=[answer("goal", "Да"), wrap("extra")])
         self.assertEqual((state["prior_answers"], state["customer_replies"], state["rounds"]), (0, 1, 1))
-        self.assertEqual(state["nodes"]["extra"]["author"]["agent"], "analyst_a")
+        self.assertEqual(state["nodes"]["extra"]["author"]["agent"], "interview_lead")
         stale = case.analyst_run(version=state["version"], method=state["method"],
                                  changes=[feedback("extra", "Нет", False)])
         (case.first / "check.md").write_text("Изменённый протокол испытания.")

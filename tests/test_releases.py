@@ -11,7 +11,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
-from interview_fixture import admit_manual, message
+from interview_fixture import admit_principal, register_principal, run_ref
 import fact_fixture
 from management_fixture import method_report, reviewed
 from zipfile import ZipFile
@@ -38,13 +38,13 @@ class TestReleases(unittest.TestCase):
         self.cli = self.project / SKILL / "scripts/jebiga.py"
         self.first = self.project / ".jebiga/tasks/JEBIGA-001"
         self.build = ROOT / "tools/build_release.py"
-        self.run_cli(self.build, "--core", "--module", "management", "--roles", "0.32.0", "--components", "0.29.0",
+        self.run_cli(self.build, "--core", "--module", "management", "--roles", "0.33.0", "--components", "0.30.0",
                      "--agent", ANALYST, "--agent", "jebiga_project_manager", "--agent", "jebiga_staffing", "--output", self.out)
-        self.module = self.out / "jebiga-management-0.38.0.zip"
-        with ZipFile(self.out / "jebiga-components-0.29.0.zip") as pack:
+        self.module = self.out / "jebiga-management-0.39.0.zip"
+        with ZipFile(self.out / "jebiga-components-0.30.0.zip") as pack:
             pack.extractall(self.home)
         self.components = self.home / "components"
-        self.package = self.out / "jebiga-roles-0.32.0.json"
+        self.package = self.out / "jebiga-roles-0.33.0.json"
 
     def run_cli(self, *args, fail=False, stdin=None, settings=None):
         env = dict(os.environ, PATH=str(self.home / "empty"), JEBIGA_HOME=str(self.home / "absent"))
@@ -248,9 +248,9 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         def cli(*args, **kwargs):
             return self.run_cli(self.cli, *args, **kwargs)
 
-        admit_manual(self, cli, task)
+        admit_principal(self, cli, task)
         batch["admission"] = json.loads(self.run_cli(script, "start", "--offline"))["access"]["admission"]
-        saved = self.run_cli(script, "record", stdin=message(cli, task, batch))
+        saved = self.run_cli(script, "record", stdin=run_ref(cli, task, batch))
         self.run_cli(self.cli, "use", "--none")
         for folder in (local, self.project / ".jebiga/teams"):
             folder.rename(self.home / folder.name)
@@ -356,15 +356,13 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         self.employee("observer", "jebiga_qa")
         return package
 
-    def train_analyst(self, name, goal, named=False, parts=()):
+    def train_analyst(self, name, goal, parts=()):
         package = self.staffed_project(name, goal, ANALYST, parts=parts)
-        if named:
-            self.employee("ba", ANALYST)
-            self.propose("recruitment", ANALYST, "--employee", "ba")
-            self.staff("approve", "1", "--decision", "Согласовано")
+        if "interview" in parts:
+            register_principal(lambda *args: self.run_cli(self.cli, *args), self.first)
         self.staff("policy", "training", "automatic", "--decision", "Обучать в этой задаче")
         self.propose("training", ANALYST, "stock_reservation", "--test", "Два заказа. Один резерв")
-        number = "3" if named else "2"
+        number = "2"
         self.staff("trial", number)
         self.staff("check", number, "pass", "--evidence", "Один резерв")
         return package
@@ -434,9 +432,12 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         self.propose("retire", ANALYST, "requirements_interview", fail=True)
         self.staff("policy", "training", "approval", "--decision", "Согласовать снятие")
         self.assertIn("#4 pending", self.propose("retire", *method))
-        self.assertIn("stock_reservation", self.run_cli(self.cli, "brief", "JEBIGA-001", ANALYST))
+        def assignments():
+            return self.staff("status").split("Участник " + ANALYST + " — ")[1].splitlines()[0]
+
+        self.assertIn("stock_reservation", assignments())
         self.staff("approve", "4", "--decision", "Завершить назначение")
-        brief = self.run_cli(self.cli, "brief", "JEBIGA-001", ANALYST)
+        brief = assignments()
         self.assertIn("requirements_interview", brief)
         self.assertNotIn("stock_reservation", brief)
         self.run_cli(self.cli, "equip", "JEBIGA-001", *method, fail=True)
@@ -448,7 +449,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         self.staff("policy", "qualification_update", "fixed", "--decision", "Запретить обновления")
         self.staff("approve", "6", "--decision", "Закрытая заявка", fail=True)
         self.propose(*learn, fail=True)
-        self.assertEqual(brief, self.run_cli(self.cli, "brief", "JEBIGA-001", ANALYST))
+        self.assertEqual(brief, assignments())
 
     def test_budget_guide_runs_from_offline_core_zip(self):
         with ZipFile(next(self.out.glob("jebiga-core-*.zip"))) as archive:
@@ -506,24 +507,16 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         self.assertIn("Бюджет проекта", self.run_cli(self.cli, "context", "JEBIGA-001"))
 
     def test_qualification_tracks_approved_changes_to_method_scope(self):
-        package = self.train_analyst("methods", "Проверить влияние экспертизы на допуск", named=True, parts=("interview",))
+        package = self.train_analyst("methods", "Проверить влияние экспертизы на допуск", parts=("interview",))
         q = (self.cli, "qualify", "JEBIGA-001")
-        folder = self.first / "team/methods/qualification"
-        self.run_cli(*q, "define", folder / "discovery.toml", "--catalog", folder / "competencies.toml")
-        self.run_cli(*q, "candidate", "DISCOVERY", "ba", ANALYST, "--basis", "Ведёт интервью")
-        grant = (*q, "admit", "DISCOVERY", "ba", "--reason", "Проверено")
-        self.run_cli(*grant, fail=True)
-        self.issue("DISCOVERY", "ba")
-        (self.first / "check.md").write_text("Варианты уточнения цели")
-        self.run_cli(*q, "record", "DISCOVERY", "ba", "discovery", "2", "pass", "--reviewer", "jebiga_staffing",
-                     "--proof", "check.md", "--observed", "Цель уточнена", "--method", "requirements_interview")
-        self.run_cli(*grant)
+        self.admit_analyst(registered=True)
+        grant = (*q, "admit", "DISCOVERY", "interview_lead", "--reason", "Проверено")
         self.update_reservation(package, "0.2.0", "[instructions]", 'develops = ["discovery"]\n[instructions]')
-        self.assertIn("#4 pending", self.staff("review", "--stage", "Проверка"))
-        self.staff("approve", "4", "--decision", "Проверить новую область применения")
-        self.staff("trial", "4")
+        self.assertIn("#3 pending", self.staff("review", "--stage", "Проверка"))
+        self.staff("approve", "3", "--decision", "Проверить новую область применения")
+        self.staff("trial", "3")
         self.assertIn("admitted", self.run_cli(*q, "status"))
-        self.staff("check", "4", "pass", "--evidence", "Проверен метод")
+        self.staff("check", "3", "pass", "--evidence", "Проверен метод")
         self.assertIn("blocked", self.run_cli(*q, "status"))
         self.assertIn("методика изменилась", self.run_cli(*q, "compare", "DISCOVERY"))
         self.run_cli(*grant, fail=True)
@@ -598,58 +591,36 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         self.assertIn("withdrawn", self.run_cli(self.cli, "qualify", "JEBIGA-001", "status"))
 
     def test_qualification_runtime_guide_works_offline(self):
-        self.staffed_project("discovery", "Проверить допуск аналитика", ANALYST, parts=("interview",))
-        self.admit_analyst()
-
-    def admit_analyst(self, request="1", method=None):
-        adapter = self.home / "reader.py"
-        adapter.write_text("""
-import json, sys
-r = json.load(sys.stdin)
-reply = dict(api=1, model=r["model"])
-if r["action"] == "describe":
-    reply.update(adapter="reader", engine="test", version="1.0.0", available=True, delivery="local", tools=[])
-else:
-    assert "requirements_interview" in r["instructions"]
-    body = r["context"]
-    reply.update(id=r["id"], usage={}, result=body if body.startswith("{") else r["purpose"] + " " + body)
-print(json.dumps(reply))
-""")
-        self.run_cli(self.cli, "runtime", "add", "local_reader", "--adapter", adapter, "--model", "test")
-        folder = self.first / "team/methods/qualification"
-        self.run_cli(self.cli, "qualify", "JEBIGA-001", "define", folder / "discovery.toml",
-                     "--catalog", folder / "competencies.toml", *(("--method", method) if method else ()))
+        self.staffed_project("discovery", "Проверить допуск аналитика", parts=("interview",))
         guide = (self.project / SKILL / "references/qualification.md").read_text()
-        _, example = guide.split("## Испытание и допуск")
-        (self.first / "check.md").write_text("Протокол демонстрационной проверки.")
-        trial, body = "", None
-        for line in example.splitlines():
-            if line.startswith("echo "):
-                body = shlex.split(line)[1]
-                if " > .jebiga/tasks/" in line:
-                    (self.first / "case.md").write_text(body)
-            if line.strip().startswith('python3 "$jebiga" '):
-                args = shlex.split(line.replace("RUN_ID", trial))[2:]
-                if "--trial" in args:
-                    self.assertEqual(args[-2], "<")
-                    body = (self.project / args[-1]).read_text()
-                    args = args[:-2]
-                if args[:3] == ["staff", "JEBIGA-001", "approve"]:
-                    args[3] = request
-                output = self.run_cli(self.cli, *args, stdin=body)
-                if method and args[2] == "record":
-                    args[5] = "apply_" + method
-                    del args[args.index("--method"):args.index("--method") + 2]
-                    self.run_cli(self.cli, *args)
-                if args[0] == "staff":
-                    continue
-                report = json.loads(output)
-                body = None
-                if "--trial" in args:
-                    trial = report["id"]
-        self.assertTrue(trial)
-        self.assertEqual(report["binding"]["agent"], "analyst_a")
-        self.assertIn("work Запрос заказчика", report["result"])
+        example = guide.split("## Постоянный аналитик")[1]
+        self.assertNotIn("propose recruitment", example)
+        commands = [shlex.split(line)[2:] for line in example.splitlines() if line.startswith('python3 "$jebiga" ')]
+        self.assertEqual([args[0] for args in commands], ["employee", "staff", "run", "qualify", "qualify", "qualify"])
+
+        def cli(*args, **kwargs):
+            if args[0] == "employee":
+                args = [arg if arg != "interview_rt" else "local_reader" for arg in commands[0]]
+            elif args[0] == "staff":
+                args = commands[1]
+            elif args[0] == "run":
+                args = commands[2][:-2]
+                kwargs["stdin"] = (self.project / commands[2][-1]).read_text()
+            elif args[2:3] == ("record",) and args[5] == "discovery":
+                args = [arg if arg != "RUN_ID" else args[args.index("--run-id") + 1] for arg in commands[3]]
+            elif args[2:3] == ("admit",):
+                args = commands[4]
+            elif args[2:3] == ("delivery",):
+                args = commands[5]
+            return self.run_cli(self.cli, *args, **kwargs)
+
+        admit_principal(self, cli, self.first)
+
+    def admit_analyst(self, registered=False):
+        def cli(*args, **kwargs):
+            return self.run_cli(self.cli, *args, **kwargs)
+
+        admit_principal(self, cli, self.first, registered=registered)
 
     def analyst_run(self, **batch):
         access = json.loads(self.run_cli(self.cli, "qualify", self.first.name, "delivery", "DISCOVERY"))
@@ -693,7 +664,7 @@ print(json.dumps(reply))
         gap = dict(op="domain", id="D", topic="Вход на выставку", depends=["Q"], sufficient=False,
                    kind="claim", statement="Все посетители входят через главный вход.",
                    need="Выявить пропуски в наблюдениях", basis="Нет примера входа группы")
-        self.admit_analyst(method="example_mapping")
+        self.admit_analyst()
         self.record_interview(changes=[goal, dict(self.intake("Q", "Очередь на входе"), result="Выявить задержки"), gap])
         request = json.loads(self.run_cli(script, "staffing"))
         self.assertIn("jebiga_qa", request["catalog"])
@@ -709,7 +680,7 @@ print(json.dumps(reply))
         clear = dict(expert, no_gaps="Оба входа учтены")
         self.record_interview(changes=[clear], fail=True)
         self.propose("recruitment", "jebiga_qa", "--employee", "observer")
-        self.staff("approve", "2", "--decision", "Проверить полноту")
+        self.staff("approve", "1", "--decision", "Проверить полноту")
         folder = ROOT / "examples/qualification"
         work = self.first / "facts.toml"
         decision = request["requests"]["D"]["decision"]
@@ -744,7 +715,7 @@ print(json.dumps(reply))
         self.run_cli(*q, "admit", "CHECK_FACTS", "observer", "--reason", "Проверены источники")
         expert.update(revision=2)
         clear.update(revision=2)
-        fact_fixture.admit(self, decision, review=True, request=3)
+        fact_fixture.admit(self, decision, review=True, request=2)
         fact_fixture.fact(self, "open", fact_fixture.claim(decision), 0)
         submitted = fact_fixture.fact(self, "submit", fact_fixture.finding(self), 1)
         self.record_interview(changes=[dict(clear, fact_ref=submitted["ref"])], fail=True)
@@ -772,7 +743,7 @@ print(json.dumps(reply))
                 dict(answer="Да", effect="Учесть оба входа"), dict(answer="Нет", effect="Оставить основной вход")]))
         self.record_interview(changes=[dict(ask, review=dict(ask["review"], work="CHECK_FACTS"))], fail=True)
         active = self.record_interview(changes=[ask])
-        self.assertEqual(active["nodes"]["Q2"]["author"]["agent"], "analyst_a")
+        self.assertEqual(active["nodes"]["Q2"]["author"]["agent"], "interview_lead")
         self.assertEqual(self.run_cli(script, "prompt").strip(), active["nodes"]["Q2"]["question"])
         self.record_interview(changes=[reply, dict(op="wrap", id="W2")])
         state = self.record_interview(changes=[dict(op="answer", id="W2", source="customer", answer="Нет", more=False)])
@@ -785,26 +756,13 @@ print(json.dumps(reply))
         doc = dict(title="Посещение выставки", problem="Очередь", impact="Задержки", outcome="Найти причину",
                    scope="Оба входа", details="Измерить ожидание", flow=["Приход", "Ожидание"])
         self.record_interview(draft=doc, fail=True)
-        # В ходе интервью та же сотрудница освоила дополнительную методику.
-        # Её прежний отчёт утрачивает силу, но вопросы сохраняются.
+        # Повторная подготовка не требует нового испытания. Смена допуска отменяет прежний отчёт.
         method_report(self, "example_mapping", "interview", state["method_context"], "DISCOVERY", "CHECK_FACTS")
-        folder = self.first / "team/methods/qualification"
-        self.run_cli(*q, "define", folder / "discovery.toml", "--catalog", folder / "competencies.toml",
-                     "--method", "example_mapping", "--method", "five_whys")
-        self.run_cli(*q, "candidate", "DISCOVERY", "analyst_a", "--basis", "Дополнительный приём")
-        case = "Проверьте разные объяснения одной задержки."
-        self.issue("DISCOVERY", "analyst_a", case)
-        trial = json.loads(self.run_cli(self.cli, "run", self.first.name, "--work", "DISCOVERY", "--trial",
-                                        "analyst_a", stdin=case))
+        self.assertFalse(json.loads(self.run_cli(*q, "prepare", "DISCOVERY"))["new"])
         history = json.loads(self.run_cli(*q, "history", "DISCOVERY"))
-        self.assertEqual(history[-1]["skills"], ["apply_five_whys"])
         original = next(row for row in history if row["action"] == "admit")
-        (self.first / "why.md").write_text("Сравнила две причины задержки.")
-        record = json.loads(self.run_cli(
-            *q, "record", "DISCOVERY", "analyst_a", "apply_five_whys", "2", "pass", "--run-id", trial["id"],
-            "--reviewer", "jebiga_staffing", "--proof", "why.md", "--observed", "Сопоставила объяснения"))
-        renewed = json.loads(self.run_cli(*q, "admit", "DISCOVERY", "analyst_a", "--reason", "Подтверждены обе методики"))
-        self.assertEqual(renewed["evidence"], {**original["evidence"], "apply_five_whys": record["id"]})
+        renewed = json.loads(self.run_cli(*q, "admit", "DISCOVERY", "interview_lead", "--reason", "Сверены основания"))
+        self.assertEqual(renewed["evidence"], original["evidence"])
         self.record_interview(draft=doc, fail=True)
         _, conclusion = method_report(self, "example_mapping", "interview", state["method_context"],
                                       "DISCOVERY", "CHECK_FACTS")
@@ -854,7 +812,7 @@ print(json.dumps(reply))
         brief = (self.cli, "brief", "JEBIGA-001", "jebiga_qa", "--work", "E1")
         self.propose("recruitment", "jebiga_qa", "--employee", "observer")
         self.run_cli(*grant, fail=True)
-        self.staff("approve", "2", "--decision", "Подключить")
+        self.staff("approve", "1", "--decision", "Подключить")
         self.run_cli(*brief, fail=True)
         self.run_cli(*grant, fail=True)
         verify()

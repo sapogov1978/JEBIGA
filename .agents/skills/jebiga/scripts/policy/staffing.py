@@ -115,6 +115,7 @@ class Roster:
     """Восстановить действующие назначения из начального состава и применённых решений."""
 
     def __init__(self, task, team):
+        self.standing = team.config.get("standing")
         self.path = checked(task / "staffing.json")
         self.rules = team.config["staffing"]
         self.initial = team.participants
@@ -126,6 +127,15 @@ class Roster:
         self.terms = {}
         self.verified = {}
         self.last_verified = {}
+        if self.standing:
+            from .employees import Directory
+            role = self.standing["role"]
+            agent = self.standing["employee"]
+            self.named_roles.add(role)
+            profile = Directory(task.parents[1]).current.get(agent)
+            if profile and profile["role"] == role:
+                self.people[agent] = profile
+                self.personal[agent] = dict.fromkeys(self.required.get(role, []))
         self.modes = {key: self.rules[key] for key in PERMISSIONS}
         self.log = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else []
         if not isinstance(self.log, list) or not all(isinstance(item, dict) for item in self.log):
@@ -196,6 +206,9 @@ class Roster:
 
     def status(self, topics, history=False):
         print("Кадровая служба — " + self.rules["service"])
+        if self.standing:
+            post = self.standing
+            print(f"Постоянное назначение — {post['work']} · {post['employee']} · {post['role']}")
         print("Режимы — " + ", ".join(f"{k}={v}" for k, v in self.modes.items()))
         if "max_members" in self.rules:
             print(f"Лимит участников — {self.rules['max_members']}")
@@ -282,6 +295,8 @@ class Roster:
         return any(r.get("role") == role and r["status"] in ("pending", "testing") for r in self.log)
 
     def propose(self, roles, candidate, *, change, role, stage, goal, reason, expertise=None, test=None, employee=None, profile=None):
+        if self.standing and role == self.standing["role"] and change in ("recruitment", "release"):
+            raise ValueError("Постоянную роль закрепляет сценарий. Подбор и замена через staff недоступны.")
         permissions = [permission(change)]
         if self.modes[permissions[0]] == "fixed":
             raise ValueError("Режим fixed запрещает это изменение.")

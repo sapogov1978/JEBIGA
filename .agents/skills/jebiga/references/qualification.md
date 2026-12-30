@@ -166,32 +166,40 @@ python3 "$jebiga" qualify JEBIGA-001 withdraw W1 --basis-ref JEBIGA-001:scope.W1
 
 При ручной проверке служба получает выданное условие и инструкции через `qualify trial`. Для запуска через адаптер передайте содержимое того же файла. Список `skills` в записи выдачи ограничивает проверку. Поле `criteria` содержит критерии только для обязательных умений с пробелами. Желательные умения влияют на сравнение кандидатов. При достаточной квалификации модуль отклоняет повторную выдачу и запуск. Храните ответ и оценку отдельно от условия. Руководитель оформляет рабочий допуск после проверки протокола.
 
-Сначала [подключите среду](runtime.md). Выполняйте команды из корня проекта. В примере `jebiga=.agents/skills/jebiga/scripts/jebiga.py`. Сначала определите задание через `qualify define`. В этом примере создан профиль DISCOVERY и назначена роль аналитика. Используйте уже подключённую среду. Пример предполагает первую заявку на назначение и полученное согласие заказчика. Подставьте фактические номер и решение. При действующем назначении пропустите регистрацию и наём. При действующем бюджете откройте вспомогательный резерв только для необходимого испытания. После испытания укажите смету кандидата. До начала работы откройте рабочий резерв.
+## Постоянный аналитик
+
+Компонент `interview` сам включает роль `jebiga_business_analyst` в команду. Раздел `[standing]` связывает задание `DISCOVERY` с сотрудником `interview_lead`, профилем и каталогом компетенций. Кадровая служба не открывает вакансию, не сравнивает кандидатов и не назначает замену.
+
+Один раз для проекта [подключите среду](runtime.md). Сверьте модель, доступ, тариф и режим рассуждений. Признак `flagship` подтверждает ответственный за настройку. Цена сама по себе не определяет класс модели. Адаптер должен подтвердить режим `max` или `ultra`. Если режим не задают явно, адаптер должен подтвердить встроенную возможность `reasoning_max`. Выберите наивысший доступный режим. При отсутствии подходящей среды остановитесь до первого вопроса.
+
+Пример использует настроенную среду `interview_rt`. Подставьте её фактическое имя. Пропустите регистрацию, если сотрудник уже есть в проекте.
 
 ```sh
-python3 "$jebiga" employee register analyst_a jebiga_business_analyst --runtime local_reader --basis 'Ведёт интервью'
-python3 "$jebiga" staff JEBIGA-001 propose recruitment jebiga_business_analyst --employee analyst_a --stage 'Интервью' --goal 'Зафиксировать требования' --reason 'Проверить исходную идею'
-python3 "$jebiga" staff JEBIGA-001 approve 1 --decision 'Заказчик согласовал назначение'
-python3 "$jebiga" qualify JEBIGA-001 candidate DISCOVERY analyst_a --basis 'Нужен анализ требований'
-python3 "$jebiga" qualify JEBIGA-001 compare DISCOVERY
+jebiga=.agents/skills/jebiga/scripts/jebiga.py
+python3 "$jebiga" employee register interview_lead jebiga_business_analyst --runtime interview_rt --access flagship --basis 'Проверены класс модели, режим и тариф'
+python3 .jebiga/tasks/JEBIGA-001/team/tools/interview.py start --offline
 ```
 
-Следующие команды нужны только при пробеле в квалификации. Если доказательств достаточно, сразу оформите допуск.
+При первом запуске `start` выполняет `qualify JEBIGA-001 prepare DISCOVERY`. Повторный вызов сохраняет действующее назначение. Подготовка не вызывает модель и не выдаёт допуск. При паузе `start` только проверяет состояние. После просьбы продолжить выполните `prepare`, если назначение ещё не готово.
+
+Проверьте `required`. Для интервью нужны уровень 3 по `discovery`, `fact_checking` и всем 12 умениям `apply_*`. Используйте действующие доказательства. Если есть пробелы, кадровая служба готовит условие в `case.md` в каталоге задачи. Разрешение на расход и резерв проверьте до каждого запуска.
 
 ```sh
-echo 'Контрольное задание. Выделите факты и задайте один вопрос по запросу «Хочу убрать очередь». Покажите, как два разных ответа изменят описание проблемы. Исправьте первый вариант с учётом замечания «Только для оплаченных заказов».' > .jebiga/tasks/JEBIGA-001/case.md
-python3 "$jebiga" staff JEBIGA-001 issue DISCOVERY analyst_a --issuer jebiga_staffing --case case.md
-python3 "$jebiga" run JEBIGA-001 --work DISCOVERY --trial analyst_a < .jebiga/tasks/JEBIGA-001/case.md
+python3 "$jebiga" staff JEBIGA-001 issue DISCOVERY interview_lead --issuer jebiga_staffing --case case.md
+python3 "$jebiga" run JEBIGA-001 --work DISCOVERY --trial interview_lead < .jebiga/tasks/JEBIGA-001/case.md
 ```
 
-Кадровая служба сопоставляет ответ с критериями. Сохраните оценку в файле `.jebiga/tasks/JEBIGA-001/check.md`. Замените `RUN_ID` номером запуска, `jebiga_staffing` именем кадровой службы команды и описание наблюдения фактическими данными. Указывайте `pass` только при успешной проверке. При неудаче запишите `fail` и остановите выдачу задания.
+Сверьте ответ с критериями каждого проверяемого умения. Сохраните протокол в `check.md`. Ниже приведён пример для одного подтверждённого умения. Укажите фактический номер запуска, оценку и наблюдение. Для остальных умений укажите их собственные результаты. Не переносите оценку одного умения на другие.
 
 ```sh
-python3 "$jebiga" qualify JEBIGA-001 record DISCOVERY analyst_a discovery 2 pass --run-id RUN_ID --reviewer jebiga_staffing --proof check.md --method requirements_interview --observed 'Укажите наблюдение'
-python3 "$jebiga" qualify JEBIGA-001 compare DISCOVERY
-python3 "$jebiga" qualify JEBIGA-001 admit DISCOVERY analyst_a --reason 'Укажите основание выбора'
-echo 'Запрос заказчика ... Предложите следующий вопрос.' |
-  python3 "$jebiga" run JEBIGA-001 --work DISCOVERY
+python3 "$jebiga" qualify JEBIGA-001 record DISCOVERY interview_lead discovery 3 pass --run-id RUN_ID --reviewer jebiga_staffing --proof check.md --method requirements_interview --observed 'Два ответа ведут к разным проверяемым выводам'
 ```
 
-Для нескольких сотрудников одной роли используйте разные идентификаторы. При смене профиля проверьте `qualify JEBIGA-001 status`. Согласуйте новую версию профиля по правилам команды. Повторите подбор и сравнение для зависимых заданий. Проверьте только недостающие умения. Оформите допуск.
+Когда все умения подтверждены, оформите допуск и проверьте его.
+
+```sh
+python3 "$jebiga" qualify JEBIGA-001 admit DISCOVERY interview_lead --reason 'Проверены все обязательные умения'
+python3 "$jebiga" qualify JEBIGA-001 delivery DISCOVERY
+```
+
+Для интервью допустим только `delivery=run`. Передайте материалы через `run JEBIGA-001 --work DISCOVERY`. Инструмент интервью принимает ссылку на рабочий запуск текущего сотрудника с действующим допуском. При смене модели через `employee revise` повторите подготовку и проверьте, какие доказательства остаются действующими.
