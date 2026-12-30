@@ -194,7 +194,7 @@ class TestJEBIGA(unittest.TestCase):
         self.assertIn("survey", self.jebiga("list"))
         self.jebiga("new")
         before = self.jebiga("context", "JEBIGA-001")
-        self.assertIn("Основной чат — jebiga_project_manager", before)
+        self.assertIn("Основной чат — jebiga_business_analyst", before)
         self.assertEqual({p.stem for p in (self.first / "roles").iterdir()},
                          {"jebiga_business_analyst", "jebiga_project_manager"})
         guide = self.repo / "teams/survey/methods/interview/interview.md"

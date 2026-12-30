@@ -818,6 +818,8 @@ def run(db, batch=None, history=False, *, localized=False, task=None, action="re
             # Согласие и его отзыв должны быть видны модулю управления одновременно с редакцией графа.
             db.execute("CREATE TABLE IF NOT EXISTS handoff_files (path TEXT PRIMARY KEY, sha256 TEXT NOT NULL)")
             db.execute("DELETE FROM handoff_files")
+            db.execute("CREATE TABLE IF NOT EXISTS handoff_report (path TEXT PRIMARY KEY, version INTEGER NOT NULL)")
+            db.execute("DELETE FROM handoff_report")
             db.execute("CREATE TABLE IF NOT EXISTS handoff_refs (ref TEXT PRIMARY KEY)")
             db.execute("DELETE FROM handoff_refs")
             db.execute("CREATE TABLE IF NOT EXISTS handoff_inputs (ref TEXT PRIMARY KEY)")
@@ -831,6 +833,7 @@ def run(db, batch=None, history=False, *, localized=False, task=None, action="re
                     files.update(report["files"])
                 files[draft["file"]] = hashlib.sha256(draft["text"].encode("utf-8")).hexdigest()
                 db.executemany("INSERT INTO handoff_files VALUES (?,?)", files.items())
+                db.execute("INSERT INTO handoff_report VALUES (?,?)", (draft["file"], draft["number"]))
             previous = edition
         status = review_status(graph, rules, previous == edition, task)
         if pause:

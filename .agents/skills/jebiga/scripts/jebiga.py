@@ -26,7 +26,7 @@ SKILL = Path(__file__).resolve().parents[1]
 PROJECT = SKILL.parents[2]
 STATE = PROJECT / ".jebiga"
 TASK = re.compile(r"JEBIGA-[0-9]{3,}")
-CORE_VERSION = "0.31.0"
+CORE_VERSION = "0.32.0"
 PACKS = {"roles": ("jebiga-roles/1", "catalogs", ROLE),
          "expertise": ("jebiga-expertise/1", "expertise-catalogs", TOPIC)}
 EXTENSIONS = {"roles": ".agent", "expertise": ".expertise"}
@@ -552,6 +552,8 @@ def agent_brief(repo, task, rev, role, names=(), *, trial=None, subject=None):
     if not role or not ROLE.fullmatch(role):
         raise ValueError("Недопустимое имя роли.")
     team = teams.snapshot(task)
+    if policy and hasattr(policy, "before_profile"):
+        policy.before_profile(task, team, role)
     roster = policy.roster(task, team) if policy else None
     if roster:
         roster.require_member(role, names)
@@ -736,16 +738,19 @@ def show_context(repo, task, rev):
     print(f"Карточка — {(task / 'task.md').relative_to(PROJECT)}")
     if check_path(task / "result.md").is_file():
         print(f"Результат — {(task / 'result.md').relative_to(PROJECT)}")
-    if policy:
-        policy.context(repo, task, rev, team)
+    stage = policy.context(repo, task, rev, team) if policy else None
     workspace.summary(STATE, task.name)
     if not team:
         print("Команда не назначена.")
         return
     cfg = team.config
     print(f"Команда {cfg['name']} {cfg['version']} · Сценарий {cfg['workflow']}")
-    print("Основной чат — " + cfg["entry"])
-    agent_brief(repo, task, rev, cfg["entry"])
+    role = stage["role"] if stage else cfg["entry"]
+    print("Основной чат — " + role)
+    agent_brief(repo, task, rev, role)
+    if stage:
+        print(stage["instructions"])
+        return
     for key in ("methods", "tools"):
         for path in team.workflow.get(key, []):
             print((task / "team" / path).relative_to(PROJECT))

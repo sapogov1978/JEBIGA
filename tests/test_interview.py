@@ -410,9 +410,70 @@ class TestInterview(unittest.TestCase):
                                                             approval="Согласовано", draft_version=1)))
         self.assertIn("Выдача заказов", case.run_cli(script, "handoff"))
         self.assertFalse(start()["can_interview"])
+        view = case.run_cli(case.cli, "context", task.name)
+        self.assertIn("Основной чат — " + test_releases.ANALYST, view)
+        self.assertIn("Получен согласованный отчёт — problem-v1.md", view)
         for path in (task / "staffing.json", task / "qualifications.json", task / "runs",
                      task.parents[1] / "employees.json"):
             self.assertFalse(path.exists(), path)
+
+    def test_manager_receives_only_current_approved_report(self):
+        case = test_releases.TestReleases()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.staffed_project("report", "Выяснить причины очередей", parts=("management_methods", "interview"))
+        task = case.first
+        script = task / "team/tools/interview.py"
+        manager = "jebiga_project_manager"
+        route = case.home / "route.json"
+        route.write_text(json.dumps(dict(risk="low", complexity="simple", reversible=True, uncertainty="clear",
+                                         obligations=[], reason="Сверить названия с исходным перечнем")))
+
+        def invoke(action, *args, **kw):
+            return case.run_cli(case.cli, action, task.name, *args, **kw)
+
+        def record(**payload):
+            state = json.loads(case.run_cli(script, "show"))
+            payload.update(version=state["version"], method=state["method"])
+            if "changes" in payload or "draft" in payload:
+                payload = dict(chat=payload)
+            return json.loads(case.run_cli(script, "record", stdin=json.dumps(payload)))
+
+        def analyst_only():
+            view = invoke("context")
+            self.assertIn("Основной чат — " + test_releases.ANALYST, view)
+            self.assertIn("requirements_interview", view)
+            self.assertNotIn("До подбора разложите цель", view)
+            self.assertNotIn("Управление —", view)
+            self.assertNotIn("Получен согласованный отчёт", view)
+            invoke("brief", manager, fail=True)
+            invoke("manage", "route", route, fail=True)
+
+        analyst_only()
+        invoke("equip", manager, "requirements_interview", fail=True)
+        request = case.intake("goal", "Получить заказ")
+        record(changes=[question("goal", areas=list(self.state["missing"])), request, domain("goal")])
+        record(draft=draft())
+        analyst_only()
+        record(draft_version=1, feedback="Уточните состав заказов")
+        record(draft=draft(scope="Оплаченные заказы", revision_note="Уточнили состав заказов"))
+        analyst_only()
+        record(draft_version=2, approval="Согласую вторую редакцию")
+        view = invoke("context")
+        self.assertIn("Основной чат — " + manager, view)
+        self.assertIn("Получен согласованный отчёт — problem-v2.md · редакция 2", view)
+        self.assertIn("До подбора разложите цель", view)
+        self.assertNotIn("Ведите интервью в текущем чате", view)
+        self.assertIn("Оплаченные заказы", case.run_cli(script, "handoff"))
+        self.assertEqual(json.loads(invoke("manage", "route", route))["mode"], "single")
+        path = task / "problem-v2.md"
+        original = path.read_bytes()
+        path.write_text("Другая редакция")
+        analyst_only()
+        path.write_bytes(original)
+        self.assertIn("Основной чат — " + manager, invoke("context"))
+        record(draft_version=2, feedback="Пересмотрим границы")
+        analyst_only()
 
     def test_standing_assignment_never_substitutes_a_cheaper_or_manual_analyst(self):
         case = test_releases.TestReleases()

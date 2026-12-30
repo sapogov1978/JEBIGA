@@ -362,6 +362,9 @@ def status(state, team, log, handoff):
 
 
 def run(api, state, team, args, require_handoff):
+    if (team and "owner" in team.config.get("handoff", {})
+            and (args.action in proportional.ACTIONS or args.action == "assess")):
+        require_handoff(state.task, team)
     if args.action == "recommend":
         return proportional.review(api, state, team, args)
     if args.action in proportional.ACTIONS:

@@ -22,8 +22,8 @@ API = 1
 
 def connect(core):
     global api
-    if core.version_key(core.CORE_VERSION) < (0, 27, 0):
-        raise ValueError("Для management 0.40.0 установите JEBIGA Core 0.27.0 или новее.")
+    if core.version_key(core.CORE_VERSION) < (0, 32, 0):
+        raise ValueError("Для management 0.41.0 установите JEBIGA Core 0.32.0 или новее.")
     core.workspace.GUARDS["fact"] = facts.guard
     api = core
 
@@ -178,8 +178,13 @@ def validate_team(config, entry, members):
     if "handoff" in config:
         rule = config["handoff"]
         if (not config.get("qualification_required") or not isinstance(rule, dict)
-                or rule.keys() != {"preparation", "database"}):
+                or rule.keys() not in ({"preparation", "database"}, {"preparation", "database", "owner", "guide"})):
             raise ValueError("Для handoff включите проверку допуска и задайте preparation и database.")
+        if "owner" in rule:
+            if field(rule, "owner", ROLE) not in {entry, *members}:
+                raise ValueError("Укажите участника команды в handoff.owner.")
+            if not teams.relative(field(rule, "guide")).startswith("methods/"):
+                raise ValueError("Укажите файл методики в handoff.guide.")
         if not teams.strings(rule, "preparation", qualification.IDENT):
             raise ValueError("В preparation укажите подготовительные задания.")
         if "/" in teams.relative(field(rule, "database")):
@@ -221,10 +226,38 @@ def requires_work(task, team):
 
 
 def prepare_team(team):
+    rule = team.config.get("handoff", {})
+    if "guide" in rule and not team.files.get(rule["guide"], "").strip():
+        raise ValueError("Добавьте handoff.guide в методики сценария.")
     editions.apply(api.STATE, team.files)
 
 
+def before_profile(task, team, role):
+    """Выдавать инструкции следующего ведущего только после передачи результата."""
+    rule = team.config.get("handoff", {}) if team else {}
+    if "owner" in rule and role == team.config["entry"] and role != rule["owner"]:
+        require_handoff(task, team)
+
+
+def preparation(task, team):
+    rule = team.config.get("handoff", {}) if team else {}
+    if "owner" in rule:
+        try:
+            return None, accepted_report(task, rule)
+        except (ValueError, OSError) as exc:
+            instructions = team.files.get(rule["guide"], "").strip()
+            if not instructions:
+                raise ValueError("В сценарии нет инструкции для подготовительного этапа.") from exc
+            return dict(role=rule["owner"], instructions=instructions), None
+    return None, None
+
+
 def context(repo, task, rev, team):
+    stage, report = preparation(task, team)
+    if stage:
+        return stage
+    if report:
+        print(f"Получен согласованный отчёт — {report['path']} · редакция {report['version']}")
     knowledge.tick(api, repo)
     ledger = budget.Ledger(api.STATE)
     if ledger.events:
@@ -258,6 +291,10 @@ def require_handoff(task, team, work=None):
     rule = team.config.get("handoff") if team else None
     if not rule or work in rule["preparation"]:
         return
+    return accepted_report(task, rule)["digest"]
+
+
+def accepted_report(task, rule):
     path = teams.checked(task / rule["database"])
     error = "Для продолжения согласуйте результат подготовительного этапа по правилам команды."
     if not path.is_file():
@@ -266,6 +303,15 @@ def require_handoff(task, team, work=None):
         with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("PRAGMA trusted_schema = OFF")
             files = db.execute("SELECT path, sha256 FROM handoff_files").fetchall()
+            report = {}
+            if "owner" in rule:
+                rows = db.execute("SELECT path, version FROM handoff_report").fetchall()
+                if len(rows) != 1:
+                    raise ValueError(error)
+                name, version = rows[0]
+                if name not in dict(files) or type(version) is not int or version < 1:
+                    raise ValueError(error)
+                report.update(path=name, version=version)
             if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='handoff_refs'").fetchone():
                 refs = [r[0] for r in db.execute("SELECT ref FROM handoff_refs")]
                 if refs:
@@ -289,7 +335,8 @@ def require_handoff(task, team, work=None):
         with item.open("rb") as stream:
             if file_digest(stream, "sha256").hexdigest() != digest:
                 raise ValueError(error)
-    return qualification.digest(sorted(files))
+    report["digest"] = qualification.digest(sorted(files))
+    return report
 
 
 def before_result(repo, task, rev):
@@ -433,7 +480,9 @@ def delivery(repo, task, rev, state, args):
         return dict(result, run=args.run, body=row["result"])
     if args.message is None or args.message < 1:
         raise ValueError("Укажите сообщение назначенного сотрудника.")
-    entry = teams.snapshot(task).config["entry"]
+    team = teams.snapshot(task)
+    stage, _ = preparation(task, team)
+    entry = stage["role"] if stage else team.config["entry"]
     with api.workspace.database(task.parents[1]) as db:
         row = db.execute("SELECT body FROM messages WHERE task=? AND id=? AND sender=? AND recipient=?",
                          (task.name, args.message, "@" + grant["agent"], entry)).fetchone()
@@ -471,7 +520,8 @@ def qualify(repo, task, rev, args):
         if args.action == "candidate" and result["role"] == rule["role"]:
             raise ValueError("Аудитор не участвует в подготовке проверяемых материалов.")
     if args.action == "define":
-        require_handoff(task, teams.snapshot(task), result["work"])
+        require_handoff(task, team, result["work"])
+        before_profile(task, team, result.get("role"))
     if args.action == "candidate" or (args.action == "prepare" and result["new"]):
         knowledge.examine(api, state, team, result["agent"])
     if len(state.log) != count:
