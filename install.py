@@ -15,7 +15,7 @@ FILES = (
     "references/runtime-reference.md", "references/providers.json",
     "scripts/business_benchmarks.py", "scripts/model_knowledge.py", "assets/model-knowledge.json", "references/model-knowledge.md",
     "scripts/resources.py", "scripts/model_catalog.py", "scripts/vault.py", "references/resources.md",
-    "scripts/local_catalog.py", "scripts/offers.py", "scripts/model_wizard.py",
+    "scripts/local_catalog.py", "scripts/offers.py", "scripts/model_wizard.py", "scripts/host_context.py",
     "scripts/adapter_catalog.py", "assets/adapter.py.tmpl", "references/adapters.md",
     "scripts/workspace.py", "scripts/language_prompt.py", "assets/task.md", "references/extensions.md", "references/workspace.md",
 )

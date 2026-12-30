@@ -23,7 +23,7 @@ API = 1
 def connect(core):
     global api
     if core.version_key(core.CORE_VERSION) < (0, 27, 0):
-        raise ValueError("Для management 0.36.0 установите JEBIGA Core 0.27.0 или новее.")
+        raise ValueError("Для management 0.37.0 установите JEBIGA Core 0.27.0 или новее.")
     core.workspace.GUARDS["fact"] = facts.guard
     api = core
 
@@ -662,6 +662,9 @@ def manage_staff(repo, task, rev, args):
             result = selection.match(api, repo, rev, registry(repo, task, rev), team, args)
             if not args.full:
                 result = selection.concise(result)
+            # Возможности чата относятся к сеансу. Они не меняют подбор и журнал назначений.
+            if hasattr(api.runtime, "host_context"):
+                result["current_chat"] = api.runtime.host_context.inspect(task.parents[1])
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return
         if args.action in ("issue", "outcome"):

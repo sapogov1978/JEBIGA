@@ -103,9 +103,96 @@ def parse(view, answer):
     if value in ("отмена", "cancel") and view["step"] != "overview":
         return "cancel"
     for n, (action, label) in enumerate(zip(view["options"], view["question"]["options"], strict=True), 1):
+        if view["step"] == "provider" and action in NAMES and value == NAMES[action].casefold():
+            return action
         if value in (str(n), action, label.casefold()):
             return action
     return None
+
+
+def model_count(count, ru):
+    if not ru:
+        return f"{count} model" + ("" if count == 1 else "s")
+    last = count % 10 if count % 100 not in range(11, 15) else 0
+    word = "модель" if last == 1 else "модели" if 2 <= last <= 4 else "моделей"
+    return f"{count} {word}"
+
+
+def chat_text(chat, ru):
+    name = {"codex": "Codex", "claude": "Claude Code", "gemini": "Gemini CLI", "qwen": "Qwen Code",
+            "unknown": "Текущий чат" if ru else "Current chat"}.get(chat["host"], chat["host"])
+    lines = [f"🟢 {name} — " + ("текущая среда работы" if ru else "current workspace")]
+    if chat["current_model"]:
+        lines[0] += " · " + chat["current_model"]
+    models = chat["models"]
+    if models is not None:
+        count = model_count(len(models), ru)
+        if chat["model_source"] == "client":
+            lines.append(f"Для агентов в чате — {count}." if ru else
+                         f"The chat lists {count} for agents.")
+        else:
+            lines.append(f"В локальном каталоге {count}. Доступ в чате не проверен." if ru else
+                         f"The local catalog lists {count}. Access in this chat is unknown.")
+        if models:
+            examples = list(models)[:2]
+            if len(models) > len(examples):
+                more = len(models) - len(examples)
+                examples.append(f"ещё {more}" if ru else f"{more} more")
+            lines[-1] += " " + ", ".join(examples) + "."
+        if any(len(row.get("modes", [])) > 1 for row in models.values()):
+            lines.append("Режим рассуждений можно выбрать для отдельных моделей." if ru else
+                         "Some models have a choice of reasoning levels.")
+    elif chat["model_source"] == "stale":
+        lines.append("Список моделей устарел." if ru else "The model list is out of date.")
+    agents = chat["independent_agents"]
+    if agents is None:
+        lines.append("Неизвестно, можно ли запускать отдельных агентов." if ru else
+                     "Support for separate agents is unknown.")
+    elif not agents:
+        lines.append("Чат не поддерживает отдельных агентов." if ru else "This chat cannot start separate agents.")
+    else:
+        lines.append("Чат поддерживает отдельных агентов." if ru else "This chat supports separate agents.")
+        if chat["agent_limit"] is not None:
+            lines[-1] += (f' Лимит агентов — {chat["agent_limit"]}.' if ru else
+                          f' Agent limit — {chat["agent_limit"]}.')
+        if chat["delegation_requires_request"]:
+            lines[-1] += " Для запуска нужна явная просьба." if ru else "You must request a launch."
+        if chat["model_override_requires_request"]:
+            lines[-1] += (" Смену модели нужно запросить отдельно." if ru else
+                          "You must request a model change.")
+        if chat["overrides_require_isolation"]:
+            lines[-1] += (" Выбор модели или режима требует отдельного контекста." if ru else
+                          "Model or reasoning overrides require a separate context.")
+    return "\n".join(lines)
+
+
+def service_label(provider, service, ru):
+    name = NAMES[provider]
+    status = service.get("status")
+    if status == "connected":
+        count = model_count(service["models"], ru)
+        if provider == "codex":
+            return (f"🟡 {name} — каталог подключён, {count}. Отдельный запуск не проверен" if ru else
+                    f"🟡 {name} — catalog connected, {count}. Separate launch untested")
+        return f"🟢 {name} — " + ("подключён, " if ru else "connected, ") + count
+    if status == "expired":
+        return f"🟡 {name} — " + ("сведения устарели" if ru else "out of date")
+    if provider == "codex" and not service.get("installed"):
+        return f"🟡 {name} — " + ("программа не найдена" if ru else "program not found")
+    if status == "check":
+        return f"🟡 {name} — " + ("проверьте подключение" if ru else "check the connection")
+    if provider == "codex":
+        return f"🟡 {name} — " + ("отдельный запуск требует проверки" if ru else "check separate launch")
+    return name
+
+
+def provider_view(view, root, ru):
+    info, _ = welcome.inventory(root)
+    for key in ("host", "current_chat", "services", "registry", "generation_tested"):
+        view[key] = info[key]
+    for n, action in enumerate(view["options"]):
+        if action in info["services"]:
+            view["question"]["options"][n] = service_label(action, info["services"][action], ru)
 
 
 def overview_text(view, ru):
@@ -122,16 +209,15 @@ def overview_text(view, ru):
             date += " (устарело)" if ru else " (out of date)"
         dates.append(f"{sources[key]} {date}")
 
-    host = view["host"]
-    chat = "Текущий чат" if ru else "Current chat"
-    if host != "unknown":
-        chat += " " + ("Codex" if host == "codex" else NAMES.get(host, host))
-    available = [chat] + [item["model"] for item in view["available"][1:4]]
-    more = view.get("available_total", len(view["available"])) - len(available)
-    if more:
-        available.append(f"ещё {more}" if ru else f"{more} more")
+    available = [chat_text(view["current_chat"], ru)]
+    for name, service in view["services"].items():
+        if name in NAMES and service["status"] != "unverified":
+            available.append(service_label(name, service, ru))
+    for item in view["available"]:
+        if item["status"] in ("described", "listed") and item["provider"] not in view["services"]:
+            available.append(f'{NAMES[item["provider"]]} · {item["model"]}')
     if view["registry"] in ("unavailable", "expired"):
-        available.append("реестр требует проверки" if ru else "check the connection registry")
+        available.append("Реестр требует проверки." if ru else "Check the connection registry.")
     local = []
     for item in view["local_candidates"][:3]:
         label = item["model"]
@@ -162,7 +248,7 @@ def overview_text(view, ru):
         break
     titles = (["Сейчас", "На устройстве", "Бесплатные предложения", "Платные предложения"] if ru else
               ["Available", "On this device", "Free offers", "Paid offers"])
-    values = [", ".join(available), ", ".join(local), str(free["count"]), str(paid["count"])]
+    values = ["\n".join(available), ", ".join(local), str(free["count"]), str(paid["count"])]
     if examples:
         values[2] += " · " + examples
     if price:
@@ -238,6 +324,8 @@ def advance(root, repo, language, *, answer=None, question_id=None, again=False,
         state = save([])
     path = state["path"]
     view = page(path, language)
+    if view["step"] == "provider" and answer is not None and question_id == state["question_id"]:
+        provider_view(view, root, ru)
     action = notice = result = None
     if answer is not None:
         if not question_id or question_id != state["question_id"]:
@@ -252,12 +340,17 @@ def advance(root, repo, language, *, answer=None, question_id=None, again=False,
         action = "continue"
 
     if view["step"] == "provider" and action in NAMES:
-        registry = resources.load(root)
-        if resources.expired(registry):
+        if view["registry"] == "unavailable":
+            action = None
+        elif view["registry"] == "expired":
             notice = ("Сведения о подключениях устарели. Обновите их перед добавлением службы." if ru else
                       "Update the existing connections before you add a service.")
             action = None
-        elif action in registry.get("settings", {}).get("access", {}):
+        elif view["services"].get(action, {}).get("status") == "check":
+            notice = (f"{NAMES[action]} уже настроен. Проверьте доступ к службе." if ru else
+                      f"{NAMES[action]} is already configured. Check access to the service.")
+            action = None
+        elif view["services"].get(action, {}).get("status") == "connected":
             notice = (f"{NAMES[action]} уже подключён. Выберите другую службу или вернитесь к обзору." if ru else
                       f"{NAMES[action]} is already connected. Select another service or go back.")
             action = None
@@ -275,8 +368,8 @@ def advance(root, repo, language, *, answer=None, question_id=None, again=False,
                       if ru else "Could not add the connection. Check access and settings. If you saved the key, select it.")
         else:
             name, count = NAMES[result["provider"]], result["models"]
-            notice = (f"{name} · моделей в каталоге — {count}. Пробных запусков не было." if ru else
-                      f"{name} · {count} models in the catalog. No models were run.")
+            notice = (f"{name} · служба вернула записей — {count}. Пробных запусков не было." if ru else
+                      f"{name} returned {count} catalog entries. No models were run.")
             state = save([])
     elif action:
         if action == "cancel":
@@ -287,14 +380,23 @@ def advance(root, repo, language, *, answer=None, question_id=None, again=False,
             path = [*path, action]
         state = save(path)
 
-    view = page(state["path"], language)
+    if action:
+        view = page(state["path"], language)
     if view["step"] == "overview":
         view.update(welcome.overview(root, repo, full=full, language=language))
+    elif view["step"] == "provider" and "services" not in view:
+        provider_view(view, root, ru)
     if result:
         view["connection"] = result
     text = question_text(view, language)
     if view["step"] == "overview":
         text = overview_text(view, ru) + "\n\n" + text
+    elif view["step"] == "provider":
+        note = ("Мастер учёл модели с действующими профилями. Пробных запусков не было." if ru else
+                "Counts include models with active profiles. No test runs were made.")
+        if view["registry"] == "unavailable":
+            note = "Не удалось прочитать реестр подключений." if ru else "Cannot read the connection registry."
+        text = chat_text(view["current_chat"], ru) + "\n" + note + "\n\n" + text
     if notice:
         text = notice + "\n\n" + text
     return dict(language=language, show=True, question_id=state["question_id"], text=text, **view)

@@ -7,11 +7,11 @@ from hashlib import sha256
 from http.client import HTTPException
 import json
 import os
-from pathlib import Path
 import re
 import sys
 
 import connections
+import host_context
 import model_catalog as catalog
 import model_knowledge
 from teams import checked
@@ -157,17 +157,16 @@ def settings(args, old, repo):
 
 
 def codex_models():
-    path = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "models_cache.json"
-    info = json.loads(checked(path).read_text(encoding="utf-8"))
+    try:
+        stamp, models = host_context.codex_catalog()
+    except host_context.INVALID:
+        raise ValueError("Проверьте локальный каталог Codex.") from None
     records = {}
-    for item in info["models"]:
-        model = item["slug"]
-        if item.get("visibility") in ("hidden", "hide") or item.get("supported_in_api") is False:
-            continue
-        modes = {v.get("effort") for v in item.get("supported_reasoning_levels", [])}
-        records[model] = dict(provider="codex", model=model, context=item.get("context_window"),
+    for model, row in models.items():
+        modes = set(row["modes"])
+        records[model] = dict(provider="codex", model=model, context=row["context"],
                               modes=sorted(modes & {"minimal", "low", "medium", "high", "xhigh", "max", "ultra"}),
-                              cached_at=info.get("fetched_at"), tools=["shell_read_only"], tariff=None)
+                              cached_at=stamp, tools=["shell_read_only"], tariff=None)
     return records
 
 

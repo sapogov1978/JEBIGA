@@ -1,8 +1,10 @@
 """Обзор подключений для чата. Не запускает модели и не обновляет реестр."""
 
+import shutil
 import time
 
 import connections
+import host_context
 import local_catalog
 import offers
 import resources
@@ -51,27 +53,30 @@ def local_models(root, repo):
 def connected(root, catalog, profiles):
     """Читать только профили проекта. Публичная цена не подтверждает доступ по ключу."""
     data = resources.load(root)
+    access = data.get("settings", {}).get("access", {})
     if data and resources.expired(data):
-        return {"registry": "expired"}
+        return dict(registry="expired", services={name: dict(status="expired") for name in access})
     groups = {"zero_rate": set(), "other": set(), "unverified": set()}
+    counts = {name: set() for name in access}
     for profile in profiles:
-        if profile["blocked"] or profile["key"] == "missing" or profile["delivery"] != "external":
+        if profile["blocked"] or profile["key"] == "missing":
             continue
         provider, model = profile["adapter"], profile["model"]
         entry = catalog.get(provider)
-        if (provider == "loopback" or not entry or profile.get("project_adapter") or entry["sha256"] != profile["sha256"]
+        if (not entry or profile.get("project_adapter") or entry["sha256"] != profile["sha256"]
                 or not runtime.MODEL.fullmatch(model)):
             continue
         pair = (provider, model)
         original = data.get("profiles", {}).get(profile["name"])
-        if (provider == "codex" or not original or
-                original != {k: v for k, v in profile.items() if k not in {"key", "blocked"}}):
-            groups["unverified"].add(pair)
+        if not original or original != {k: v for k, v in profile.items() if k not in {"key", "blocked"}}:
+            if profile["delivery"] == "external" and provider != "loopback":
+                groups["unverified"].add(pair)
             continue
-        settings = data["settings"]
-        if (settings["offline"] or provider not in settings["access"] or provider in data["errors"]
-                or not profile["allow_external"] or not profile.get("credential")
-                or settings["access"][provider].get("credential") != profile["credential"]):
+        if (provider not in access or provider in data["errors"]
+                or any(profile.get(k) != v for k, v in access[provider].items())
+                or (provider != "ollama" and (data["settings"]["offline"] or not profile["allow_external"]))
+                or (entry.get("env") and (not profile.get("credential")
+                                         or access[provider].get("credential") != profile["credential"]))):
             continue
         connections.validate(original, root)
         row = data["accounts"].get(provider, {}).get(model)
@@ -80,28 +85,47 @@ def connected(root, catalog, profiles):
         until = resources.deadline(row)
         if until and until <= resources.clock():
             continue
+        if provider == "codex" and not host_context.recent(row.get("cached_at"), 24):
+            continue
+        counts[provider].add(model)
+        if not entry.get("env") or profile["delivery"] != "external":
+            continue
         # Только OpenRouter возвращает цену вместе со списком моделей учётной записи.
         rate = row.get("tariff")
         free = provider == "openrouter" and zero_rate(rate) and rate.get("source") == resources.catalog.ROUTER
         groups["zero_rate" if free else "other"].add(pair)
     groups["unverified"] -= groups["zero_rate"] | groups["other"]
-    return dict(registry="current" if data else "empty", checked_at=data.get("checked_at"),
+    services = {name: dict(status="connected" if models else "check", models=len(models))
+                for name, models in counts.items()}
+    return dict(services=services, registry="current" if data else "empty", checked_at=data.get("checked_at"),
                 **{key: [dict(provider=p, model=m) for p, m in sorted(items)] for key, items in groups.items()})
+
+
+def inventory(root):
+    """Состояние служб по реестру без вызова адаптеров и чтения ключей."""
+    catalog = connections.providers()
+    chat = host_context.inspect(root)
+    result = dict(host=chat["host"], current_chat=chat, services={}, zero_rate=[], other=[], unverified=[],
+                  generation_tested=False)
+    try:
+        profiles = list(runtime.profiles(root))
+        result.update(connected(root, catalog, profiles))
+    except (*resources.ERRORS, RecursionError):
+        profiles = []
+        result["registry"] = "unavailable"
+    cli = result["services"].setdefault("codex", dict(status="unverified"))
+    cli["installed"] = bool(shutil.which(catalog["codex"]["cli"]))
+    if not cli["installed"] and cli["status"] == "connected":
+        cli["status"] = "check"
+    return result, profiles
 
 
 def overview(root, repo, *, full=False, language="en"):
     catalog = connections.providers()
-    host = connections.environment(catalog)["host"]
+    result, profiles = inventory(root)
     ollama, status = local_models(root, repo)
-    complete = status in ("listed", "empty", "filtered")
-    result = dict(host=host, local=sorted(ollama), local_complete=complete, zero_rate=[], other=[], unverified=[],
-                  generation_tested=False, **model_choice(language))
-    try:
-        profiles = list(runtime.profiles(root))
-        result.update(connected(root, catalog, profiles))
-    except resources.ERRORS:
-        profiles = []
-        result["registry"] = "unavailable"
+    result.update(local=sorted(ollama), local_complete=status in ("listed", "empty", "filtered"),
+                  **model_choice(language))
 
     # Совпадение порта не доказывает, какое приложение обслуживает запросы.
     configured = {}
@@ -133,7 +157,7 @@ def overview(root, repo, *, full=False, language="en"):
             candidates.append(dict(item, status="files_only"))
     result["local_checks"] = checks
     result["local_candidates"] = candidates
-    available = [dict(host=host, status="current_chat"), *active]
+    available = [dict(host=result["host"], status="current_chat"), *active]
     for key in ("zero_rate", "other"):
         for item in result[key]:
             available.append(dict(item, status="account_catalog", zero_rate=key == "zero_rate"))

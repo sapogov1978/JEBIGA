@@ -26,7 +26,7 @@ SKILL = Path(__file__).resolve().parents[1]
 PROJECT = SKILL.parents[2]
 STATE = PROJECT / ".jebiga"
 TASK = re.compile(r"JEBIGA-[0-9]{3,}")
-CORE_VERSION = "0.30.0"
+CORE_VERSION = "0.31.0"
 PACKS = {"roles": ("jebiga-roles/1", "catalogs", ROLE),
          "expertise": ("jebiga-expertise/1", "expertise-catalogs", TOPIC)}
 EXTENSIONS = {"roles": ".agent", "expertise": ".expertise"}
@@ -855,6 +855,9 @@ def main():
             except (EOFError, KeyboardInterrupt):
                 return
         return model_wizard.run(STATE, repo, args, project_language, assignment_lock, TASK)
+    if args.command == "runtime" and args.action == "host" and not args.observe:
+        source(read_only=True)
+        return print(json.dumps(runtime.host_context.inspect(STATE), ensure_ascii=False, indent=2))
     if args.command == "runtime" and args.action == "discover":
         info = runtime.discover(STATE, source(read_only=True), args)
         return print(json.dumps(info, ensure_ascii=False, indent=2))

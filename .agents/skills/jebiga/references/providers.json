@@ -5,6 +5,7 @@
     "sha256": "07370f041f40809c786f00cfe733f96dd7ca7b727de990f727c6822cb777aef9",
     "host_flags": [
       "CODEX_THREAD_ID",
+      "CODEX_SESSION_ID",
       "CODEX_CI"
     ]
   },

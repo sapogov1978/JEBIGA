@@ -15,12 +15,13 @@ from uuid import uuid4
 
 import adapter_catalog
 import connections
+import host_context
 import resources
 from teams import NAME, VERSION, checked, strings
 
 
 API = 1
-MODEL = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._:/@+-]{0,199}")
+MODEL = host_context.MODEL
 RECEIPT = re.compile(r"[0-9a-f]{32}")
 FIELDS = {"adapter", "version", "engine", "model", "delivery", "tools"}
 
@@ -30,6 +31,8 @@ def commands(parser, resolve=False):
     actions = cmd.add_subparsers(dest="action", required=True)
     adapter_catalog.commands(actions)
     resources.commands(actions)
+    host = actions.add_parser("host", help="Показать возможности чата без запуска моделей")
+    host.add_argument("--observe", action="store_true", help="Принять сведения клиента из стандартного ввода")
     welcome = actions.add_parser("welcome", help="Показать доступные модели после выбора языка")
     welcome.add_argument("--full", action="store_true", help="Показать все предложения с тарифами")
     welcome.add_argument("--question-id", help="Идентификатор вопроса, на который ответил заказчик")
@@ -243,6 +246,7 @@ def profiles(root, invalid=None):
 
 def discover(root, repo, args):
     info = connections.discover(repo, args.provider, args.probe_local, root)
+    info["current_chat"] = host_context.inspect(root, info["environment"])
     info["registry"] = resources.summary(resources.load(root))
     info["invalid_profiles"] = []
     info["profiles"] = [{k: p[k] for k in ("name", "adapter", "model", "delivery", "blocked", "key",
@@ -256,6 +260,10 @@ def discover(root, repo, args):
 
 
 def manage(root, repo, args):
+    if args.action == "host":
+        if args.observe:
+            host_context.observe(root, sys.stdin.buffer, save)
+        return host_context.inspect(root)
     if args.action in resources.ACTIONS:
         return resources.manage(root, repo, args)
     if args.action in ("init", "install", "uninstall"):
