@@ -1,6 +1,6 @@
 """Правила управления командой. Подключаются при установке доверенного модуля."""
 
-from contextlib import closing
+from contextlib import closing, redirect_stdout
 from functools import lru_cache
 from hashlib import file_digest
 import json
@@ -23,7 +23,7 @@ API = 1
 def connect(core):
     global api
     if core.version_key(core.CORE_VERSION) < (0, 27, 0):
-        raise ValueError("Для management 0.37.0 установите JEBIGA Core 0.27.0 или новее.")
+        raise ValueError("Для management 0.38.0 установите JEBIGA Core 0.27.0 или новее.")
     core.workspace.GUARDS["fact"] = facts.guard
     api = core
 
@@ -257,6 +257,10 @@ def require_handoff(task, team, work=None):
                 refs = [r[0] for r in db.execute("SELECT ref FROM handoff_refs")]
                 if refs:
                     facts.require_refs(task, refs)
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='handoff_inputs'").fetchone():
+                inputs = [r[0] for r in db.execute("SELECT ref FROM handoff_inputs")]
+                if inputs:
+                    api.workspace.basis(task).check(inputs)
     except sqlite3.Error as exc:
         raise ValueError(error) from exc
     if not files:
@@ -382,10 +386,51 @@ def trial(repo, task, rev, state, agent, context=None):
         print(tomllib.loads(raw)["developer_instructions"].strip())
 
 
+def delivery(repo, task, rev, state, args):
+    """Вернуть точный результат исполнителя с действующим рабочим допуском."""
+    state.select(args.work)
+    grant = state.authorized()
+    config = grant.get("runtime")
+    args.role = grant["role"]
+    # Те же условия выдачи работы, включая план, методики и резерв. Запуска модели нет.
+    with redirect_stdout(None):
+        binding = before_brief(repo, task, rev, args, config, state=state)
+    if not binding["employee_version"]:
+        raise ValueError("Для передачи результата требуется персональное назначение.")
+    methods = {row["skill"]: sorted(row["methods"]) for row in state.log
+               if row["action"] == "record" and row["id"] in grant["evidence"].values()}
+    result = dict(binding, role=args.role, required=state.req.profile["required"],
+                  methods=methods, delivery="run" if config else "message")
+    if args.run is None and args.message is None:
+        return result
+    if config:
+        if not args.run:
+            raise ValueError("Укажите рабочий запуск назначенного сотрудника.")
+        path = api.runtime.receipt_path(task, args.run)
+        row = json.loads(path.read_text(encoding="utf-8"))
+        if (not isinstance(row, dict) or row.get("task") != task.name or row.get("id") != args.run
+                or row.get("status") != "completed" or row.get("role") != args.role
+                or row.get("runtime") != config or row.get("binding") != binding):
+            raise ValueError("Запуск не подтверждает работу по текущему допуску.")
+        return dict(result, run=args.run, body=row["result"])
+    if args.message is None or args.message < 1:
+        raise ValueError("Укажите сообщение назначенного сотрудника.")
+    entry = teams.snapshot(task).config["entry"]
+    with api.workspace.database(task.parents[1]) as db:
+        row = db.execute("SELECT body FROM messages WHERE task=? AND id=? AND sender=? AND recipient=?",
+                         (task.name, args.message, "@" + grant["agent"], entry)).fetchone()
+    if not row:
+        raise ValueError("Нет сообщения от назначенного сотрудника ведущему этой задачи.")
+    return dict(result, message=args.message, body=row["body"])
+
+
 def qualify(repo, task, rev, args):
     if args.action in ("candidate", "trial", "admit", "finish"):
         require_handoff(task, teams.snapshot(task), None if args.action == "finish" else args.work)
     state = registry(repo, task, rev)
+    if args.action == "delivery":
+        print(json.dumps(delivery(repo, task, rev, state, args), ensure_ascii=False))
+        return
     if args.action == "trial":
         state.select(args.work)
         return trial(repo, task, rev, state, args.agent)
@@ -461,12 +506,13 @@ def prepare_run(repo, task, rev, args, config):
     return binding or {}
 
 
-def before_brief(repo, task, rev, args, config=None):
+def before_brief(repo, task, rev, args, config=None, *, state=None):
     role, work = args.role, args.work
     team = teams.snapshot(task)
     if work:
         handoff = require_handoff(task, team, work)
-    state = registry(repo, task, rev)
+    if state is None:
+        state = registry(repo, task, rev)
     if work and team and "audit" in team.config:
         rule = team.config["audit"]
         if work == rule["work"]:

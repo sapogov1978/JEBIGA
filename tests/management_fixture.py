@@ -53,6 +53,9 @@ def reviewed(project, cli, args, env):
     if args[0] == "budget":
         if args[1] in ("status", "history"):
             return args
+    elif args[0] == "qualify" and args[2:4] == ("finish", "DISCOVERY") and any(
+            str(item).startswith("problem-v") for item in args):
+        pass
     elif args[0] == "plan" and args[2] in ("outline", "submit", "build"):
         pass
     elif args[0] == "manage" and (args[2] in ("propose", "improve") or args[2] == "step" and args[4] == "forecast"):

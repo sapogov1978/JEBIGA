@@ -386,6 +386,8 @@ def run(api, state, team, args, require_handoff):
     if action in ("assess", "question", "propose", "improve"):
         data = json.loads(teams.checked(args.file).read_text(encoding="utf-8"))
     if action == "question":
+        # Вопросы подготовительного этапа выпускает сам компонент этого этапа.
+        require_handoff(task, team)
         message = verification.question(data)
         if verification.quantitative(message):
             raise ValueError("Включите вопрос с расчётом или числами в questions и запросите независимый пересчёт.")

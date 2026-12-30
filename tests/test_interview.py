@@ -332,11 +332,65 @@ class TestInterview(unittest.TestCase):
         self.commit(feedback="Нужно исправить", draft_version=3)
         self.assertFalse(self.state["approved"])
 
+    def test_legacy_replies_survive_pause_without_fabricated_rounds(self):
+        history = {"profiles": ["core"], "rounds": 0, "pending": None, "nodes": {}}
+        for i in range(12):
+            key = "Q" + str(i + 1)
+            history["nodes"][key] = dict(question(key), status="closed", answer="Ответ", source="customer")
+        row = (1, self.state["method"], "{}", json.dumps(history))
+        self.db.execute("INSERT INTO revisions VALUES (?,?,?,?)", row)
+        self.db.commit()
+        state = interview.run(self.db, dict(version=1, note="Тема следующего вопроса"), action="pause")
+        self.assertEqual((state["prior_answers"], state["customer_replies"], state["rounds"]), (12, 12, 0))
+        self.assertTrue(state["checkpoint"])
+        self.assertEqual(self.db.execute("SELECT * FROM revisions").fetchall(), [row])
+        self.assertEqual(interview.run(self.db)["pause"], state["pause"])
+
+    def test_installed_interview_only_accepts_results_of_current_work(self):
+        case = test_releases.TestReleases()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.staffed_project("pickup", "Сверить условия выдачи", test_releases.ANALYST, parts=("interview",))
+        script = case.first / "team/tools/interview.py"
+        initial = json.loads(case.run_cli(script, "start", "--offline"))
+        base = dict(version=0, method=initial["method"])
+        bypass = dict(base, changes=[question("goal"), answer("goal", "Выдача заказа")])
+        for data in (bypass, dict(base, draft=draft()), dict(base, changes=[wrap("W")]), {"run": "0" * 32}):
+            case.run_cli(script, "record", stdin=json.dumps(data), fail=True)
+        case.admit_analyst(method="example_mapping")
+        case.run_cli(script, "record", stdin=case.analyst_run(**bypass), fail=True)
+        self.assertEqual(json.loads(case.run_cli(script))["version"], 0)
+        receipt = case.analyst_run(**base, changes=[question("goal"), ask("goal")])
+        runs = [json.loads(path.read_text()) for path in (case.first / "runs").glob("*.json")]
+        trial = next(row["id"] for row in runs if row["binding"]["purpose"] == "trial")
+        case.run_cli(script, "record", stdin=json.dumps(dict(run=trial)), fail=True)
+        case.run_cli(script, "record", stdin=json.dumps(dict(message=1)), fail=True)
+        case.run_cli(script, "record", stdin=receipt)
+        case.run_cli(script, "record", stdin=receipt, fail=True)
+        self.assertEqual(case.run_cli(script, "prompt").strip(), question("goal")["question"])
+        case.run_cli(script, "pause", stdin=json.dumps(dict(version=1, note="Уже заданный вопрос")))
+        state = json.loads(case.run_cli(script))
+        case.run_cli(script, "prompt", fail=True)
+        case.record_interview(changes=[answer("goal", "Да")], fail=True)
+        resume = case.analyst_run(version=1, method=state["method"], resume=state["pause"]["id"])
+        case.run_cli(script, "resume", stdin=resume)
+        self.assertEqual(case.run_cli(script, "prompt").strip(), question("goal")["question"])
+        state = case.record_interview(changes=[answer("goal", "Да"), wrap("extra")])
+        self.assertEqual((state["prior_answers"], state["customer_replies"], state["rounds"]), (0, 1, 1))
+        self.assertEqual(state["nodes"]["extra"]["author"]["agent"], "analyst_a")
+        stale = case.analyst_run(version=state["version"], method=state["method"],
+                                 changes=[feedback("extra", "Нет", False)])
+        (case.first / "check.md").write_text("Изменённый протокол испытания.")
+        case.run_cli(script, "prompt", fail=True)
+        case.run_cli(script, "record", stdin=stale, fail=True)
+        self.assertEqual(json.loads(case.run_cli(script))["pending"], "extra")
+
     def test_handoff_requires_exact_approved_file_in_task(self):
         case = test_releases.TestReleases()
         self.addCleanup(case.doCleanups)
         case.setUp()
         case.staffed_project("handoff", "Согласовать выдачу заказа", test_releases.ANALYST, parts=("interview",))
+        case.admit_analyst()
         task = case.first
         script = task / "team/tools/interview.py"
 
@@ -344,14 +398,19 @@ class TestInterview(unittest.TestCase):
             if data:
                 state = json.loads(cli("show"))
                 data.update(version=state["version"], method=state["method"])
-            run = subprocess.run([sys.executable, script, action], input=json.dumps(data),
+            body = case.analyst_run(**data) if "changes" in data or "draft" in data else json.dumps(data)
+            run = subprocess.run([sys.executable, script, action], input=body,
                                  text=True, capture_output=True)
             self.assertEqual(run.returncode, int(fail), run.stderr)
             self.assertNotIn("Traceback", run.stderr)
             return run.stdout
 
         areas = list(self.state["missing"])
-        cli("record", changes=[question("goal", areas=areas), answer("goal", "Получить заказ"), domain("goal")])
+        intake = case.intake("goal", "Получить заказ")
+        opening = question("goal", areas=areas)
+        cli("record", changes=[opening, dict(intake, answer="Другая цитата")], fail=True)
+        state = json.loads(cli("record", changes=[opening, intake, domain("goal")]))
+        self.assertEqual((state["customer_replies"], state["rounds"]), (0, 0))
         cli("handoff", fail=True)
         path = task / "problem-v1.md"
         path.symlink_to(task / "revision")
@@ -377,6 +436,11 @@ class TestInterview(unittest.TestCase):
         latest.write_text(text)
         guide = task / "team/methods/interview/interview.md"
         guide.write_text(guide.read_text() + "\nНовая методика\n")
+        cli("handoff", fail=True)
+        guide.write_text(guide.read_text().removesuffix("\nНовая методика\n"))
+        self.assertEqual(cli("handoff"), text)
+        case.run_cli(case.cli, "memory", task.name, "put", "goal", "--base", "1", "--author", "customer",
+                     "--kind", "intake", "--source", "Уточнение", stdin="Отменить заказ")
         cli("handoff", fail=True)
 
     def test_bad_branch_rejected_atomically(self):

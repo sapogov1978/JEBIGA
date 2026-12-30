@@ -35,6 +35,7 @@ class TestAudit(unittest.TestCase):
         case.setUp()
         case.staffed_project("assurance", "Сопоставить план с материалами проверки", test_releases.ANALYST,
                              parts=("interview", "audit"))
+        case.admit_analyst()
         case.prepare_problem()
         self.task = case.first
         self.doc = self.task / "business-plan.json"
@@ -69,7 +70,7 @@ class TestAudit(unittest.TestCase):
             "Испытана",
         )
         case.propose("recruitment", ROLE, "--employee", "iris")
-        case.staff("approve", "1", "--decision", "Проверить независимо")
+        case.staff("approve", "2", "--decision", "Проверить независимо")
 
     def cli(self, *args, **kwargs):
         return self.case.run_cli(self.case.cli, *args, **kwargs)
@@ -84,12 +85,13 @@ class TestAudit(unittest.TestCase):
 
     def test_assembled_plan_needs_permission_to_proceed(self):
         self.doc.unlink()
-        self.case.admit_analyst("2")
         self.check_final_audit(managed=True)
 
     def check_final_audit(self, managed):
         self.audit(*self.open, "--author", "lead", fail=True)
         self.case.record_interview(approval="Все верно", draft_version=1)
+        if not managed:
+            self.cli("qualify", self.task.name, "finish", "DISCOVERY", "--proof", "problem-v1.md", "--reason", "Принято")
         if managed:
             command = ("plan", self.task.name)
             examples = test_releases.ROOT / "examples/plan"
@@ -213,7 +215,7 @@ class TestAudit(unittest.TestCase):
             "Кандидат",
         )
         self.case.propose("recruitment", ROLE, "--employee", "sub")
-        self.case.staff("approve", "2", "--decision", "Проверить")
+        self.case.staff("approve", "3", "--decision", "Проверить")
         self.audit(
             "open",
             "requested",

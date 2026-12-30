@@ -1,4 +1,4 @@
-"""Память интервью JEBIGA. ПМ передаёт изменения одной версии через стандартный ввод."""
+"""Память интервью JEBIGA. Ведущий передаёт ссылку на результат аналитика."""
 
 import argparse
 import hashlib
@@ -9,6 +9,7 @@ import sqlite3
 import subprocess
 import sys
 from pathlib import Path
+from uuid import uuid4
 
 import fact_checks
 import techniques
@@ -201,6 +202,54 @@ def project_command(task, action, *args):
     return result.stdout
 
 
+def analyst(task, *source):
+    result = json.loads(project_command(task, "qualify", "delivery", "DISCOVERY", *source))
+    if (result["role"] != techniques.ROLE or result["required"].get("discovery", 0) < 2
+            or "requirements_interview" not in result["methods"].get("discovery", [])):
+        raise ValueError("Для DISCOVERY нужен бизнес-аналитик с discovery уровня 2 и requirements_interview.")
+    return result
+
+
+def analyst_batch(task, reference, pause):
+    if not isinstance(reference, dict) or set(reference) not in ({"run"}, {"message"}):
+        raise ValueError("Нужен номер рабочего запуска или сообщения аналитика с допуском DISCOVERY.")
+    key, value = next(iter(reference.items()))
+    if ((key == "run" and (not isinstance(value, str) or not re.fullmatch("[0-9a-f]{32}", value)))
+            or (key == "message" and (type(value) is not int or value < 1))):
+        raise ValueError("Проверьте ссылку на результат аналитика.")
+    result = analyst(task, "--" + key, str(value))
+    batch = json.loads(result.pop("body"))
+    if (not isinstance(batch, dict) or type(batch.get("admission")) is not int
+            or batch["admission"] != result["admission"] or type(batch.get("version")) is not int):
+        raise ValueError("Проверьте номер допуска и версию графа в результате аналитика.")
+    fields = set(batch) - {"admission", "version", "method"}
+    if pause:
+        if fields != {"resume"} or batch["resume"] != pause["id"]:
+            raise ValueError("Для продолжения аналитик должен сверить граф и указать текущую паузу.")
+    elif fields not in ({"changes"}, {"draft"}):
+        raise ValueError("Аналитик передаёт изменения графа или черновик отдельным пакетом.")
+    batch["author"] = {k: result[k] for k in ("agent", "role", "employee_version", "work", "revision", "admission", key)}
+    return batch
+
+
+def known_answer(task, change):
+    """Проверить дословную выдержку из ранее полученного сообщения заказчика."""
+    ref = required(change, "ref")
+    name, _, version = ref.rpartition("@")
+    if not re.fullmatch(r"[1-9][0-9]{0,17}", version) or not name.startswith(task.name + ":"):
+        raise ValueError("Укажите версию исходного сообщения заказчика в этой задаче.")
+    row = json.loads(project_command(task, "memory", "get", name.split(":", 1)[1], "--version", version))
+    if (not row["current"] or row["author"] != "customer" or row["kind"] != "intake"
+            or required(change, "answer") not in row["body"]):
+        raise ValueError("Не найдена точная выдержка в актуальном сообщении заказчика.")
+    return dict(change, op="answer", source="customer")
+
+
+def intake_refs(graph):
+    return sorted({node["intake_ref"] for node in graph["nodes"].values()
+                   if "intake_ref" in node and node["status"] == "closed"})
+
+
 def expert_admission(task, domain, revision):
     """Проверить назначение, компетенцию и допуск к проверке фактов."""
     if type(revision) is not int or revision < 1:
@@ -366,7 +415,9 @@ def amend(graph, change, rules, task):
                 raise ValueError(f"Проверьте ответ на {other}. Уточните только новое условие.")
         node["review_check"] = techniques.check(graph, node, change.get("review"), techniques.catalog())
         check = node["review_check"]
-        if task is not None and "step" in check:
+        if task is not None:
+            if "step" not in check or check.get("work") != "DISCOVERY":
+                raise ValueError("Подтвердите шаг методики для задания DISCOVERY.")
             check["grant"] = json.loads(project_command(task, "method", "grant", check["technique"],
                                                         required(check, "work")))
         start_question(graph, key, change)
@@ -464,9 +515,29 @@ def apply(graph, batch, rules, *, localized=False, task=None):
             raise ValueError("Операция ask или wrap должна завершать пакет.")
         if localized and change.get("op") == "wrap" and "question" not in change:
             raise ValueError("Для wrap передайте question и decision на языке заказчика.")
+        op = required(change, "op")
+        if task is not None and op in ("answer", "known"):
+            key = required(change, "id")
+            if op == "known":
+                if graph["pending"] == key or graph["nodes"].get(key, {}).get("owner") != "customer":
+                    raise ValueError("Для заданного вопроса нужен ответ заказчика через answer.")
+                change = known_answer(task, change)
+            elif graph["pending"] != key and (required(change, "source") == "customer"
+                                              or graph["nodes"].get(key, {}).get("owner") == "customer"):
+                raise ValueError("Сначала зарегистрируйте вопрос через ask. Для исходных сведений используйте known.")
         amend(graph, change, rules, task)
-        op = change["op"]
         asked = op in ("ask", "wrap")
+        if task is not None and asked:
+            node = graph["nodes"][graph["pending"]]
+            author = batch["author"]
+            if op == "ask" and node["review_check"]["grant"] != dict(
+                    agent=author["agent"], grant=author["admission"], work=author["work"]):
+                raise ValueError("Методику подтвердил другой исполнитель или изменился допуск.")
+            node["author"] = author
+        if op == "answer":
+            graph["nodes"][required(change, "id")].pop("intake_ref", None)
+        if op == "known":
+            graph["nodes"][required(change, "id")]["intake_ref"] = required(change, "ref")
         if op == "answer" and graph["nodes"][required(change, "id")].get("more"):
             addition = required(change, "id")
         elif addition and op == "open" and addition in change.get("depends", []):
@@ -522,7 +593,7 @@ def problem_document(data, number, graph, localized):
 
 
 def method_context(graph):
-    basis = {k: v for k, v in graph.items() if k not in ("draft", "approval")}
+    basis = {k: v for k, v in graph.items() if k not in ("draft", "approval", "prior_answers")}
     return hashlib.sha256(json.dumps(basis, sort_keys=True).encode()).hexdigest()
 
 
@@ -565,7 +636,7 @@ def review_status(graph, rules, current_method, task):
     changed = fact_checks.changed_files(graph, task)
     if task is not None:
         try:
-            if refs := fact_checks.references(graph):
+            if refs := fact_checks.references(graph) + intake_refs(graph):
                 project_command(task, "memory", "check", *refs)
         except ValueError as error:
             status.update(ready_for_draft=False, invalid_facts=str(error))
@@ -622,26 +693,64 @@ def review(graph, batch, status, version, task, localized):
         raise ValueError("Сначала представьте актуальную редакцию описания проблемы.")
 
 
-def run(db, batch=None, history=False, *, localized=False, task=None):
+def current_pause(db):
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='interview_pauses'").fetchone():
+        row = db.execute("SELECT id,version,note FROM interview_pauses WHERE resumed IS NULL").fetchone()
+        if row:
+            return dict(id=row[0], version=row[1], note=row[2])
+
+
+def run(db, batch=None, history=False, *, localized=False, task=None, action="record"):
     with db:
         db.execute("CREATE TABLE IF NOT EXISTS revisions (version INTEGER PRIMARY KEY, method TEXT, changes TEXT, graph TEXT)")
         if history:
             return [{**json.loads(c), "version": v, "method": m}
                     for v, m, c in db.execute("SELECT version,method,changes FROM revisions ORDER BY version")]
         if batch is not None:
+            if task is None and db.execute("PRAGMA database_list").fetchone()[2]:
+                raise ValueError("Для записи в файл используйте инструмент установленной задачи.")
             db.execute("BEGIN IMMEDIATE")
         row = db.execute("SELECT version, method, graph FROM revisions ORDER BY version DESC LIMIT 1").fetchone()
         graph = json.loads(row[2]) if row else {"profiles": ["core"], "rounds": 0, "pending": None, "nodes": {}}
         rules, edition, guidance, files = method(graph)
         version, previous = row[:2] if row else (0, edition)
+        # Прежние ответы без ask сохраняем отдельно. У них нет подтверждённого автора вопроса.
+        if "prior_answers" not in graph:
+            graph["prior_answers"] = sum(
+                node.get("source") == "customer" and "review_check" not in node and node.get("kind") != "wrap"
+                for node in graph["nodes"].values())
+        pause = current_pause(db)
+        if action == "pause":
+            if (not isinstance(batch, dict) or set(batch) != {"version", "note"}
+                    or type(batch["version"]) is not int or batch["version"] != version or graph.get("approval") or pause):
+                raise ValueError("Проверьте версию, согласование и активную паузу.")
+            db.execute("""CREATE TABLE IF NOT EXISTS interview_pauses
+                          (id TEXT PRIMARY KEY, version INTEGER, note TEXT, resumed INTEGER)""")
+            db.execute("INSERT INTO interview_pauses VALUES (?,?,?,NULL)",
+                       (uuid4().hex, version, required(batch, "note")))
+            pause = current_pause(db)
+            batch = None
         if batch is not None:
-            if not isinstance(batch, dict) or batch.get("version") != version:
+            if bool(pause) != (action == "resume"):
+                raise ValueError("Интервью приостановлено. Используйте resume." if pause else "Нет активной паузы.")
+            if task is not None:
+                customer = (isinstance(batch, dict) and set(batch) in (
+                    {"version", "method", "draft_version", "approval"},
+                    {"version", "method", "draft_version", "feedback"}))
+                if not customer or pause:
+                    batch = analyst_batch(task, batch, pause)
+            if not isinstance(batch, dict) or type(batch.get("version")) is not int or batch["version"] != version:
                 raise ValueError("Версия изменилась. Прочитайте граф снова.")
             if batch.get("method") != edition:
                 raise ValueError("Сверьте актуальную методику и её версию.")
-            if len(batch.keys() & {"changes", "draft", "feedback", "approval"}) != 1:
+            if len(batch.keys() & {"changes", "draft", "feedback", "approval", "resume"}) != 1:
                 raise ValueError("Запишите граф, черновик, замечания или согласие отдельным пакетом.")
-            if "changes" in batch:
+            if "resume" in batch:
+                if not pause or pause["version"] != version or previous != edition:
+                    raise ValueError("Сверьте граф и методику перед продолжением.")
+                db.execute("UPDATE interview_pauses SET resumed=? WHERE id=?", (version + 1, pause["id"]))
+                pause = None
+            elif "changes" in batch:
                 graph.pop("approval", None)
                 if "draft" in graph:
                     graph["draft"]["stale"] = True
@@ -665,7 +774,10 @@ def run(db, batch=None, history=False, *, localized=False, task=None):
             db.execute("DELETE FROM handoff_files")
             db.execute("CREATE TABLE IF NOT EXISTS handoff_refs (ref TEXT PRIMARY KEY)")
             db.execute("DELETE FROM handoff_refs")
+            db.execute("CREATE TABLE IF NOT EXISTS handoff_inputs (ref TEXT PRIMARY KEY)")
+            db.execute("DELETE FROM handoff_inputs")
             if "approval" in batch:
+                db.executemany("INSERT INTO handoff_inputs VALUES (?)", [(r,) for r in intake_refs(graph)])
                 db.executemany("INSERT INTO handoff_refs VALUES (?)", [(r,) for r in set(fact_checks.references(graph))])
                 draft = graph["draft"]
                 files.update(fact_checks.attachments(graph))
@@ -675,16 +787,32 @@ def run(db, batch=None, history=False, *, localized=False, task=None):
                 db.executemany("INSERT INTO handoff_files VALUES (?,?)", files.items())
             previous = edition
         status = review_status(graph, rules, previous == edition, task)
+        if pause:
+            status.update(pause=pause, ready_for_draft=False, ready_for_review=False, approved=False)
         turns = graph["rounds"] + graph.get("withdrawn", 0)
+        replies = graph["prior_answers"] + turns
         return dict(graph, **status, version=version, method=edition, guidance=guidance, turns=turns,
+                    customer_replies=replies,
                     resolved=techniques.known(graph), techniques=used_methods(graph), method_context=method_context(graph),
-                    checkpoint=bool(turns and turns % 12 == 0))
+                    checkpoint=bool(replies and replies % 12 == 0))
+
+
+def prompt(task, state):
+    if state.get("pause") or not state["pending"] or state.get("method_changed"):
+        raise ValueError("Нет активного вопроса для отправки.")
+    node = state["nodes"][state["pending"]]
+    author = node.get("author", {})
+    live = analyst(task)
+    if not author or any(author[k] != live[k] for k in ("agent", "admission", "employee_version", "revision")):
+        raise ValueError("Верните вопрос назначенному аналитику для повторной проверки.")
+    return node["question"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", help="Прочитать прежнюю задачу из текущего проекта без записи")
-    parser.add_argument("command", choices=["show", "record", "history", "diagram", "profiles", "handoff", "staffing", "techniques", "start"],
+    parser.add_argument("command", choices=["show", "record", "history", "diagram", "profiles", "handoff",
+                                            "staffing", "techniques", "start", "pause", "resume", "prompt"],
                         nargs="?", default="show")
     parser.add_argument("--signal", help="Вид неопределённости для techniques")
     parser.add_argument("--offline", action="store_true", help="Для start пропустить загрузку страниц")
@@ -703,7 +831,7 @@ def main():
         raise ValueError("Укажите --signal только для techniques.")
     if args.task is not None:
         prefix = re.fullmatch(r"(JEBIGA|ADE)-[0-9]{3,}", args.task)
-        if args.command in ("record", "staffing", "start") or not prefix:
+        if args.command not in ("show", "history", "diagram", "profiles", "handoff") or not prefix:
             raise ValueError("Укажите номер прежней задачи и команду чтения.")
         root = ".jebiga" if prefix[1] == "JEBIGA" else ".ade"
         task = check_path(check_path(check_path(Path.cwd() / root) / "tasks") / args.task)
@@ -716,21 +844,33 @@ def main():
     if args.command == "profiles":
         print(encode(profile_catalog()))
         return
-    if args.command == "start":
-        sources = method_sources.refresh(task, offline=args.offline)
     language = check_path(task.parents[1] / "language")
     localized = language.is_file() and language.read_text(encoding="utf-8").strip().split("-")[0] != "ru"
     path = check_path(task / "interview.sqlite")
-    batch = json.load(sys.stdin) if args.command == "record" else None
+    batch = None
+    if args.command in ("record", "pause", "resume"):
+        batch = json.load(sys.stdin)
+        if not isinstance(batch, dict):
+            raise ValueError("Передайте один объект JSON.")
     db = (sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
           if args.task is not None else sqlite3.connect(path))
     try:
-        state = run(db, batch, args.command == "history", localized=localized, task=task)
+        state = run(db, batch, args.command == "history", localized=localized, task=task, action=args.command)
         if args.command == "start":
+            try:
+                state["access"] = dict(status="admitted", **analyst(task))
+            except (ValueError, OSError) as error:
+                state["access"] = dict(status="blocked", work="DISCOVERY", reason=str(error))
+            state["can_interview"] = state["access"]["status"] == "admitted" and "pause" not in state
+            sources = method_sources.refresh(task, offline=args.offline or not state["can_interview"])
             state["source_review"] = {key: row["status"] for key, row in sources["sources"].items()
                                       if row["status"] != "current"}
             state["checked"] = sources.get("checked")
-        if args.command == "staffing":
+        if args.command == "prompt":
+            print(prompt(task, state))
+        elif args.command == "staffing":
+            if state.get("pause"):
+                raise ValueError("Интервью приостановлено.")
             requests = {k: d for k, d in state.get("domains", {}).items()
                         if d["status"] in ("staffing", "unavailable", "checking", "research")}
             if not requests or state.get("method_changed"):
