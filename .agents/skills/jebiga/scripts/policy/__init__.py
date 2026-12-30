@@ -22,10 +22,55 @@ API = 1
 
 def connect(core):
     global api
-    if core.version_key(core.CORE_VERSION) < (0, 32, 0):
-        raise ValueError("Для management 0.41.0 установите JEBIGA Core 0.32.0 или новее.")
+    if core.version_key(core.CORE_VERSION) < (0, 33, 0):
+        raise ValueError("Для management 0.42.0 установите JEBIGA Core 0.33.0 или новее.")
     core.workspace.GUARDS["fact"] = facts.guard
     api = core
+
+
+def initial_team(repo, rev, roles):
+    return compose.initial(api, repo, rev, roles)
+
+
+def onboarding(repo, language):
+    """Передать роль клиенту до первого вопроса. Не создавать карточку до получения запроса."""
+    rev = api.revision(repo)
+    if api.check_path(api.STATE / "active-team").exists() or api.team_catalog(repo, rev)[1]:
+        return None
+    roles, topics = api.current_catalog(repo, rev)
+    team = initial_team(repo, rev, roles)
+    if not team:
+        return None
+    api.validate_team(team, roles, topics)
+    rule = team.config["handoff"]
+    role = rule["owner"]
+    sources = api.role_sources(repo, rev, None)
+    raw = (api.read_profile(repo, rev, sources[role]) if role in sources
+           else api.project_extensions()["roles"][role])
+    topics.update(api.extension_catalog("expertise", api.team_methods(team)))
+    methods = {k: api.method_for(topics, role, k)["instructions"] for k in team.config["expertise"][role]}
+    _, read = compose.source(api, repo, rev, None)
+    prompts = compose.describe(read, team.config["name"])["onboarding"]
+    host = api.runtime.host_context.inspect(api.STATE)
+    return dict(role=role, delivery="chat", instructions=tomllib.loads(raw)["developer_instructions"],
+                guide=team.files[rule["guide"]], methods=methods, host=host["host"],
+                current_model=host["current_model"], effort_policy="maximum_available",
+                prompt=prompts["ru" if language.split("-")[0] == "ru" else "en"])
+
+
+def before_action(args):
+    """Остановить преждевременную выдачу заданий до обращения к реестру ресурсов."""
+    task_id = getattr(args, "task", None)
+    if (not isinstance(task_id, str) or not api.TASK.fullmatch(task_id)
+            or args.command not in {"staff", "qualify", "budget", "employee", "manage", "audit",
+                                    "fact", "method", "plan", "run", "brief", "equip", "add", "extend"}):
+        return
+    task, _ = api.open_task(task_id)
+    team = teams.snapshot(task)
+    rule = team.config.get("handoff", {}) if team else {}
+    if not rule.get("chat_only"):
+        return
+    require_handoff(task, team)
 
 
 def model_experience(repo, args):
@@ -178,8 +223,11 @@ def validate_team(config, entry, members):
     if "handoff" in config:
         rule = config["handoff"]
         if (not config.get("qualification_required") or not isinstance(rule, dict)
-                or rule.keys() not in ({"preparation", "database"}, {"preparation", "database", "owner", "guide"})):
+                or rule.keys() not in ({"preparation", "database"}, {"preparation", "database", "owner", "guide"},
+                                       {"preparation", "database", "owner", "guide", "chat_only"})):
             raise ValueError("Для handoff включите проверку допуска и задайте preparation и database.")
+        if "chat_only" in rule and rule["chat_only"] is not True:
+            raise ValueError("Проверьте handoff.chat_only.")
         if "owner" in rule:
             if field(rule, "owner", ROLE) not in {entry, *members}:
                 raise ValueError("Укажите участника команды в handoff.owner.")
@@ -237,6 +285,13 @@ def before_profile(task, team, role):
     rule = team.config.get("handoff", {}) if team else {}
     if "owner" in rule and role == team.config["entry"] and role != rule["owner"]:
         require_handoff(task, team)
+    if role and role == rule.get("owner"):
+        path = teams.checked(task / rule["database"])
+        if path.is_file():
+            with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+                db.execute("PRAGMA trusted_schema = OFF")
+                if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='inactive_methods'").fetchone():
+                    return {row[0] for row in db.execute("SELECT name FROM inactive_methods")}
 
 
 def preparation(task, team):
@@ -289,7 +344,7 @@ def context(repo, task, rev, team):
 def require_handoff(task, team, work=None):
     """Проверить согласованные файлы без запуска инструментов команды."""
     rule = team.config.get("handoff") if team else None
-    if not rule or work in rule["preparation"]:
+    if not rule or (work in rule["preparation"] and not rule.get("chat_only")):
         return
     return accepted_report(task, rule)["digest"]
 

@@ -1,4 +1,4 @@
-# JEBIGA Core 0.32.0
+# JEBIGA Core 0.33.0
 
 Лицензия — `AGPL-3.0-only`. Файл `LICENSE` входит в архив Core.
 

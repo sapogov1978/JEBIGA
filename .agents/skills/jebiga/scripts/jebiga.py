@@ -26,7 +26,7 @@ SKILL = Path(__file__).resolve().parents[1]
 PROJECT = SKILL.parents[2]
 STATE = PROJECT / ".jebiga"
 TASK = re.compile(r"JEBIGA-[0-9]{3,}")
-CORE_VERSION = "0.32.0"
+CORE_VERSION = "0.33.0"
 PACKS = {"roles": ("jebiga-roles/1", "catalogs", ROLE),
          "expertise": ("jebiga-expertise/1", "expertise-catalogs", TOPIC)}
 EXTENSIONS = {"roles": ".agent", "expertise": ".expertise"}
@@ -334,6 +334,13 @@ def new_task(repo, local=False, selection=None):
     roles, topics = include_extensions(roles, topics, extra)
     choices, active = team_catalog(repo, rev)
     team = resolve_team(choices, active if selection is None else selection, roles, topics)
+    automatic = False
+    if (team is None and selection is None and not local and policy and hasattr(policy, "initial_team")
+            and check_path(STATE / "welcome.done").is_file() and not check_path(STATE / "active-team").exists()):
+        team = policy.initial_team(repo, rev, roles)
+        if team:
+            validate_team(team, roles, topics)
+            automatic = True
     if team and policy and hasattr(policy, "prepare_team"):
         policy.prepare_team(team)
     if team:
@@ -370,7 +377,7 @@ def new_task(repo, local=False, selection=None):
             if names:
                 assign(task, role, names)
     print((task / "task.md").relative_to(PROJECT))
-    return task, rev, roles, topics
+    return task, rev, roles, topics, automatic
 
 
 def open_task(task_id):
@@ -552,8 +559,9 @@ def agent_brief(repo, task, rev, role, names=(), *, trial=None, subject=None):
     if not role or not ROLE.fullmatch(role):
         raise ValueError("Недопустимое имя роли.")
     team = teams.snapshot(task)
+    excluded = set()
     if policy and hasattr(policy, "before_profile"):
-        policy.before_profile(task, team, role)
+        excluded = policy.before_profile(task, team, role) or set()
     roster = policy.roster(task, team) if policy else None
     if roster:
         roster.require_member(role, names)
@@ -565,7 +573,9 @@ def agent_brief(repo, task, rev, role, names=(), *, trial=None, subject=None):
     methods = (roster.methods(role, subject).copy() if roster and subject else active_methods(task, role, roster))
     if trial:
         methods[trial["expertise"]] = trial["candidate"]
-    active = list(methods)
+    active = [name for name in methods if name not in excluded]
+    if excluded.intersection(names):
+        raise ValueError("Сначала пересмотрите основания исключения методики.")
     selected = list(dict.fromkeys([*active, *names]))
     if selected:
         topics = topic_catalog(repo, rev, task)
@@ -859,7 +869,8 @@ def main():
                 set_language(input(f"{question} {hint} (en, ru, ...): ").strip())
             except (EOFError, KeyboardInterrupt):
                 return
-        return model_wizard.run(STATE, repo, args, project_language, assignment_lock, TASK)
+        return model_wizard.run(STATE, repo, args, project_language, assignment_lock, TASK,
+                                onboarding=getattr(policy, "onboarding", None))
     if args.command == "runtime" and args.action == "host" and not args.observe:
         source(read_only=True)
         return print(json.dumps(runtime.host_context.inspect(STATE), ensure_ascii=False, indent=2))
@@ -874,6 +885,8 @@ def main():
             info["prompt"] = None if tag else first_prompt()[0]
         return print(json.dumps(info, ensure_ascii=False))
     repo = source()
+    if policy and hasattr(policy, "before_action"):
+        policy.before_action(args)
     if (args.command in ("run", "brief", "qualify")
             or args.command == "staff" and args.action in ("match", "benchmark")
             or args.command == "runtime" and args.action in ("check", "list")):
@@ -921,7 +934,9 @@ def main():
                 sys.exit(1)
             except InvalidLanguageCode:
                 sys.exit(hint)
-        task, rev, roles, topics = new_task(repo, args.local_roles, args.team)
+        task, rev, roles, topics, automatic = new_task(repo, args.local_roles, args.team)
+        if automatic:
+            return show_context(repo, task, rev)
     else:
         if args.task:
             task, rev = open_task(args.task)

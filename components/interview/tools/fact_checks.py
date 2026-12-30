@@ -132,7 +132,7 @@ def changed_files(graph, task):
     return changed
 
 
-LABELS = dict(heading="Основания решений", intent="Решение заказчика", assumption="Предположение",
+LABELS = dict(pending_review="Требует проверки после передачи отчёта", heading="Основания решений", intent="Решение заказчика", assumption="Предположение",
               confidence="Уверенность", limits="Ограничения", scope="Область проверки",
               very_low="очень низкая", low="низкая", medium="средняя", high="высокая", very_high="очень высокая",
               confirmed="Подтверждено", refuted="Опровергнуто", conflict="Обнаружено противоречие",
@@ -172,6 +172,9 @@ def render(graph, draft, localized):
     for domain in graph["domains"].values():
         kind = domain["kind"]
         if kind == "claim":
+            if domain["status"] == "pending_review":
+                lines.append(f'**{label("pending_review")} · {plain(domain["topic"])}** — '
+                             f'{plain(domain["statement"])}. {plain(domain["need"])}')
             continue
         text = domain["basis"] if kind == "intent" else domain["statement"] + " " + domain["limits"]
         lines.append(f'**{label(kind)} · {plain(domain["topic"])}** — {plain(text)}')

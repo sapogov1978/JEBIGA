@@ -5,6 +5,7 @@ with_service = ["fact_checking"]
 requires = ["jebiga_business_analyst"]
 methods = [
     "methods/interview/analyst.md",
+    "methods/interview/first.md",
     "methods/interview/coverage.json",
     "methods/interview/sources.json",
     "methods/interview/domains.md",
@@ -105,6 +106,13 @@ role = "jebiga_business_analyst"
 employee = "interview_lead"
 profile = "methods/qualification/discovery.toml"
 catalog = "methods/qualification/competencies.toml"
+
+[onboarding]
+entry = "jebiga_project_manager"
+service = "jebiga_staffing"
+guide = "methods/interview/first.md"
+ru = "Что вы хотите сделать?"
+en = "What would you like to do?"
 
 [handoff]
 owner = "jebiga_business_analyst"

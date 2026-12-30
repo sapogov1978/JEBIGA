@@ -9,6 +9,7 @@ import sqlite3
 import subprocess
 import sys
 import tomllib
+from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
@@ -86,6 +87,10 @@ def used_methods(graph):
                    if "review_check" in node})
 
 
+def relevant_methods(graph):
+    return sorted(set(used_methods(graph)) | set(graph.get("inactive_methods", {})))
+
+
 def method(graph):
     # На действующую задачу влияют только общая методика и выбранные профили.
     folder = references()
@@ -102,7 +107,7 @@ def method(graph):
             data = read_profile(name, files)
             add_areas(rules, name, data.get("areas"))
             guidance[name] = data["guidance"]
-    for name in used_methods(graph):
+    for name in relevant_methods(graph):
         if not techniques.NAME.fullmatch(name):
             raise ValueError("Проверьте имя методики.")
         file = check_path(folder / "analysis") / (name + ".expertise")
@@ -130,6 +135,10 @@ def invalidate(graph, key, *, parent=None, preserve=()):
     changed = set(affected(graph["nodes"], key))
     changed.difference_update(preserve)
     impacted = (changed | {key}).difference(preserve)
+    inactive = graph.get("inactive_methods", {})
+    for method, row in list(inactive.items()):
+        if not impacted.isdisjoint(row["depends"]):
+            del inactive[method]
     for domain in graph.get("domains", {}).values():
         if not impacted.isdisjoint(domain["depends"]):
             domain["status"] = "stale"
@@ -203,7 +212,18 @@ def project_command(task, action, *args):
     return result.stdout
 
 
-def chat_analyst(task):
+def chat_only(task):
+    if task is None:
+        return False
+    folder = check_path(task / "team")
+    manifests = list(folder.glob("*.team"))
+    if len(manifests) != 1:
+        return False
+    config = tomllib.loads(check_path(manifests[0]).read_text(encoding="utf-8"))
+    return config.get("handoff", {}).get("chat_only") is True
+
+
+def chat_analyst(task, inactive=()):
     """Прочитать роль и методики из снимка задачи без кадровой проверки и вызова модели."""
     role = techniques.ROLE
     path = check_path(check_path(task / "roles") / (role + ".toml"))
@@ -219,8 +239,10 @@ def chat_analyst(task):
             raise ValueError("Проверьте методику " + name)
         methods[name] = required(item["instructions"], role)
     for name, item in techniques.catalog().items():
-        methods[name] = required(item["instructions"], role)
-    return dict(delivery="chat", role=role, instructions=instructions, methods=methods)
+        if name not in inactive:
+            methods[name] = required(item["instructions"], role)
+    return dict(delivery="chat", role=role, instructions=instructions, methods=methods,
+                effort_policy="maximum_available", chat_only=chat_only(task))
 
 
 def chat_author(task):
@@ -318,7 +340,7 @@ def assess_domain(graph, key, change, task):
     nodes = graph["nodes"]
     domain = domains.get(key)
     if change["op"] == "domain":
-        if domain and domain["status"] not in ("stale", "covered", "reviewed"):
+        if domain and domain["status"] not in ("stale", "covered", "reviewed", "pending_review"):
             raise ValueError("Сначала получите заключение или пересмотрите исходные ответы.")
         refs = strings(change, "depends")
         if not refs or any(nodes.get(k, {}).get("status") != "closed" or nodes[k].get("kind") == "wrap"
@@ -392,6 +414,26 @@ def assess_domain(graph, key, change, task):
 def amend(graph, change, rules, task, *, chat=False):
     op = required(change, "op")
     nodes = graph["nodes"]
+    if op in ("exclude_method", "restore_method"):
+        name = required(change, "technique")
+        if not chat or name not in techniques.catalog():
+            raise ValueError("В чате можно отложить только отдельный приём анализа.")
+        reason = required(change, "reason")
+        inactive = graph.setdefault("inactive_methods", {})
+        if op == "restore_method":
+            if name not in inactive:
+                raise ValueError("Методика уже доступна.")
+            del inactive[name]
+            return
+        refs = strings(change, "depends")
+        if not refs or any(nodes.get(k, {}).get("status") != "closed"
+                           or nodes[k].get("source") != "customer" or nodes[k].get("kind") == "wrap"
+                           for k in refs):
+            raise ValueError("Обоснуйте исключение ответами заказчика.")
+        if name in inactive or graph["pending"]:
+            raise ValueError("Проверьте доступные методики и завершите текущий вопрос.")
+        inactive[name] = dict(reason=reason, depends=refs)
+        return
     if op == "profile":
         name = required(change, "name")
         if name not in graph["profiles"]:
@@ -411,7 +453,12 @@ def amend(graph, change, rules, task, *, chat=False):
     if not KEY.fullmatch(key):
         raise ValueError("Недопустимый номер вопроса.")
     if op in ("domain", "staffing", "expert"):
+        local = chat_only(task)
+        if local and op != "domain":
+            raise ValueError("Перенесите привлечение специалиста на этап после передачи отчёта.")
         assess_domain(graph, key, change, task)
+        if local and graph["domains"][key]["kind"] == "claim":
+            graph["domains"][key]["status"] = "pending_review"
         return
     if op == "wrap":
         wrap_branch(graph, key, change)
@@ -456,6 +503,8 @@ def amend(graph, change, rules, task, *, chat=False):
                 raise ValueError(f"Проверьте ответ на {other}. Уточните только новое условие.")
         node["review_check"] = techniques.check(graph, node, change.get("review"), techniques.catalog())
         check = node["review_check"]
+        if check["technique"] in graph.get("inactive_methods", {}):
+            raise ValueError("Приём отложен. Сначала укажите причину возврата через restore_method.")
         if task is not None:
             if "step" not in check or check.get("work") != "DISCOVERY":
                 raise ValueError("Подтвердите шаг методики для задания DISCOVERY.")
@@ -491,6 +540,10 @@ def amend(graph, change, rules, task, *, chat=False):
         suggestions = techniques.recommend(techniques.catalog(), signals) if signals != [] else {}
         if node.get("result") != result or node.get("answer") != answer or node.get("settles", []) != settled:
             invalidate(graph, key)
+        if change["source"] == "customer":
+            for matches in suggestions.values():
+                for name in matches:
+                    graph.get("inactive_methods", {}).pop(name, None)
         node.update(settles=settled, suggestions=suggestions)
         node.update(answer=answer, result=result, source=required(change, "source"), status="closed")
         if "clarify" in node:
@@ -538,7 +591,7 @@ def assess(graph, rules):
     for key, domain in graph.get("domains", {}).items():
         if domain["status"] != "stale":
             unchecked.difference_update(domain["depends"])
-        if domain["status"] not in ("covered", "reviewed"):
+        if domain["status"] not in ("covered", "reviewed", "pending_review"):
             pending[key] = domain["status"]
     return {"missing": missing, "blockers": blockers, "unassessed": sorted(unchecked),
             "domain_blockers": pending,
@@ -609,7 +662,7 @@ def diagram(state, *, localized=False):
     for key, domain in state.get("domains", {}).items():
         label = html.escape(" ".join(domain["topic"].split()))
         marker = {"covered": "✓", "reviewed": "✓", "staffing": "?", "checking": "…",
-                  "unavailable": "!", "stale": "↻"}[domain["status"]]
+                  "unavailable": "!", "stale": "↻", "pending_review": "?"}[domain["status"]]
         lines.append(f'    d_{key}["{key} · {label} ({marker})"]')
         for parent in domain["depends"]:
             lines.append(f'    n_{parent} -.-> d_{key}')
@@ -801,12 +854,12 @@ def run(db, batch=None, history=False, *, localized=False, task=None, action="re
                 if "draft" in graph:
                     graph["draft"]["stale"] = True
                 previous_profiles = graph["profiles"].copy()
-                previous_methods = used_methods(graph)
+                previous_methods = relevant_methods(graph)
                 if previous != edition:
                     for domain in graph.get("domains", {}).values():
                         domain["status"] = "stale"
                 apply(graph, batch, rules, localized=localized, task=task)
-                if graph["profiles"] != previous_profiles or previous_methods != used_methods(graph):
+                if graph["profiles"] != previous_profiles or previous_methods != relevant_methods(graph):
                     rules, edition, guidance, files = method(graph)
             else:
                 status = review_status(graph, rules, previous == edition, task)
@@ -820,6 +873,10 @@ def run(db, batch=None, history=False, *, localized=False, task=None, action="re
             db.execute("DELETE FROM handoff_files")
             db.execute("CREATE TABLE IF NOT EXISTS handoff_report (path TEXT PRIMARY KEY, version INTEGER NOT NULL)")
             db.execute("DELETE FROM handoff_report")
+            db.execute("CREATE TABLE IF NOT EXISTS inactive_methods (name TEXT PRIMARY KEY)")
+            db.execute("DELETE FROM inactive_methods")
+            db.executemany("INSERT INTO inactive_methods VALUES (?)",
+                           [(name,) for name in graph.get("inactive_methods", {})])
             db.execute("CREATE TABLE IF NOT EXISTS handoff_refs (ref TEXT PRIMARY KEY)")
             db.execute("DELETE FROM handoff_refs")
             db.execute("CREATE TABLE IF NOT EXISTS handoff_inputs (ref TEXT PRIMARY KEY)")
@@ -879,8 +936,16 @@ def main():
         raise ValueError("Параметр --offline применим только к start.")
     if args.command == "techniques":
         library = techniques.catalog()
+        db_path = check_path(ROOT.parent / "interview.sqlite")
+        if ROOT.name == "team" and db_path.is_file():
+            with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
+                db.execute("PRAGMA trusted_schema = OFF")
+                if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='inactive_methods'").fetchone():
+                    for name, in db.execute("SELECT name FROM inactive_methods"):
+                        library.pop(name, None)
         if args.signal:
-            matches = techniques.recommend(library, [args.signal])[args.signal]
+            matches = techniques.recommend(techniques.catalog(), [args.signal])[args.signal]
+            matches = [name for name in matches if name in library]
             print(encode({name: library[name] for name in matches}))
         else:
             print(encode({name: {k: row[k] for k in ("signal", "use", "version")} for name, row in library.items()}))
@@ -917,11 +982,13 @@ def main():
         if args.command == "start":
             try:
                 if args.external:
+                    if chat_only(task):
+                        raise ValueError("Первое интервью ведёт модель текущего чата.")
                     if "pause" not in state and not state["approved"] and not state.get("method_changed"):
                         state["assignment"] = json.loads(project_command(task, "qualify", "prepare", "DISCOVERY"))
                     state["access"] = dict(status="admitted", **external_analyst(task))
                 else:
-                    state["access"] = dict(status="ready", **chat_analyst(task))
+                    state["access"] = dict(status="ready", **chat_analyst(task, state.get("inactive_methods", {})))
             except (ValueError, OSError) as error:
                 state["access"] = dict(status="blocked", reason=str(error))
             state["can_interview"] = (state["access"]["status"] in ("ready", "admitted") and "pause" not in state
@@ -933,6 +1000,8 @@ def main():
         if args.command == "prompt":
             print(prompt(task, state))
         elif args.command == "staffing":
+            if chat_only(task) and not state["approved"]:
+                raise ValueError("Сначала передайте согласованный отчёт.")
             if state.get("pause"):
                 raise ValueError("Интервью приостановлено.")
             requests = {k: d for k, d in state.get("domains", {}).items()

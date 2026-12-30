@@ -302,24 +302,34 @@ def verify(root, repo, path):
 
 
 def advance(root, repo, language, *, answer=None, question_id=None, again=False, proceed=False,
-            full=False, has_task=False):
+            full=False, has_task=False, onboarding=None):
     """Выполнить один переход под блокировкой проекта. Ожидание ответа проходит вне блокировки."""
     file = checked(root / FILE)
     done = checked(root / "welcome.done")
 
     def save(steps):
-        data = dict(schema=1, language=language, path=steps, question_id=uuid4().hex, in_task=has_task)
+        data = dict(schema=1, language=language, path=steps, question_id=uuid4().hex,
+                    in_task=has_task, settings_only=settings_only)
         runtime.save(file, data)
         return data
 
     state = load(file, language)
     ru = russian(language)
-    closed = dict(language=language, show=False)
+    settings_only = again or bool(state and state.get("settings_only"))
+
+    def closed():
+        info = dict(language=language, show=False)
+        if onboarding and not has_task and not settings_only:
+            stage = onboarding(repo, language)
+            if stage:
+                info.update(intake=stage, text=stage["prompt"])
+        return info
+
     if not again and not proceed:
         if not state and (done.exists() or has_task):
-            return closed
+            return closed()
         if (state and has_task and not state.get("in_task") and not state["path"]):
-            return closed
+            return closed()
     if again or not state:
         state = save([])
     path = state["path"]
@@ -357,7 +367,7 @@ def advance(root, repo, language, *, answer=None, question_id=None, again=False,
     if action == "continue":
         runtime.save(done, 1)
         file.unlink()
-        return closed
+        return closed()
     if action == "verify":
         # Сначала погасить подтверждение. При сбое или повторе ответа не повторять запрос.
         state = save(path[:-1])
@@ -402,7 +412,7 @@ def advance(root, repo, language, *, answer=None, question_id=None, again=False,
     return dict(language=language, show=True, question_id=state["question_id"], text=text, **view)
 
 
-def run(root, repo, args, language, lock, task_pattern):
+def run(root, repo, args, language, lock, task_pattern, *, onboarding=None):
     """Один вызов для чата или диалог без графического интерфейса."""
     answer, question_id = args.answer, args.question_id
     if (answer is None) != (question_id is None):
@@ -412,12 +422,15 @@ def run(root, repo, args, language, lock, task_pattern):
             tag = language()
             has_task = any(task_pattern.fullmatch(p.name) for p in checked(root / "tasks").glob("JEBIGA-*"))
             info = advance(root, repo, tag, answer=answer, question_id=question_id,
-                           again=args.again, proceed=args.proceed, full=args.full, has_task=has_task)
+                           again=args.again, proceed=args.proceed, full=args.full, has_task=has_task,
+                           onboarding=onboarding)
             if args.interactive and not info["show"] and answer is None:
-                info = advance(root, repo, tag, again=True, full=args.full)
+                info = advance(root, repo, tag, again=True, full=args.full, has_task=has_task)
         if not args.interactive and not args.text:
             return print(json.dumps(info, ensure_ascii=False))
         if not info["show"]:
+            if "intake" in info:
+                return print(info["text"])
             return print("Используем текущий набор моделей." if russian(tag) else "Using the current set of models.")
         print(info["text"])
         if not args.interactive:

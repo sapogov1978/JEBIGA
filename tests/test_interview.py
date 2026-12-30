@@ -417,6 +417,116 @@ class TestInterview(unittest.TestCase):
                      task.parents[1] / "employees.json"):
             self.assertFalse(path.exists(), path)
 
+    def test_changed_answer_restores_only_affected_methods(self):
+        graph = dict(nodes={}, profiles=["core"], rounds=0, pending=None)
+        rules = interview.method(graph)[0]
+
+        def apply(*items):
+            interview.apply(graph, dict(author={"delivery": "chat"}, changes=list(items)), rules)
+
+        apply(question("cost"), answer("cost", "Нет расходов"), question("time"), answer("time", "Срок свободный"))
+        apply(dict(op="exclude_method", technique="five_whys", reason="Нет события", depends=["cost"]),
+              dict(op="exclude_method", technique="event_storming", reason="Нет процесса", depends=["time"]))
+        apply(answer("cost", "Есть расходы"))
+        self.assertEqual(set(graph["inactive_methods"]), {"event_storming"})
+        apply(dict(op="restore_method", technique="event_storming", reason="Появились этапы"))
+        self.assertFalse(graph["inactive_methods"])
+
+    def test_wizard_opens_analyst_and_postpones_other_assignments(self):
+        from zipfile import ZipFile
+        case = test_releases.TestReleases()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.run_cli(case.build, "--chat", "--output", case.out)
+        with ZipFile(next(case.out.glob("jebiga-chat-*.zip"))) as archive:
+            archive.extractall(case.home)
+        case.project = case.home / "JEBIGA"
+        case.cli = case.project / test_releases.SKILL / "scripts/jebiga.py"
+        root = case.project / ".jebiga"
+        task = case.first = root / "tasks/JEBIGA-001"
+        tool = task / "team/tools/interview.py"
+
+        def cli(*args, **kw):
+            return case.run_cli(case.cli, *args, **kw)
+
+        def wizard(*args):
+            return json.loads(cli("runtime", "welcome", *args))
+
+        def finish(menu):
+            return wizard("--question-id", menu["question_id"], "--answer", "1")
+
+        def start():
+            return json.loads(case.run_cli(tool, "start", "--offline"))
+
+        def record(*changes, fail=False, **data):
+            state = start()
+            payload = dict(version=state["version"], method=state["method"])
+            if changes:
+                data = {"changes": list(changes)}
+            payload.update(data)
+            if "draft_version" not in data:
+                payload = dict(chat=payload)
+            reply = case.run_cli(tool, "record", stdin=json.dumps(payload), fail=fail)
+            if not fail:
+                return json.loads(reply)
+
+        cli("language", "ru")
+        menu = wizard()
+        self.assertNotIn("intake", menu)
+        self.assertNotIn("intake", finish(dict(menu, question_id="expired")))
+        ready = finish(menu)
+        self.assertFalse(ready["show"])
+        self.assertEqual(ready["text"], "Что вы хотите сделать?")
+        self.assertNotIn("options", ready)
+        intake = ready["intake"]
+        self.assertEqual(intake["role"], test_releases.ANALYST)
+        self.assertEqual(intake["delivery"], "chat")
+        self.assertEqual(intake["effort_policy"], "maximum_available")
+        self.assertEqual(len(intake["methods"]), 14)
+        self.assertEqual(wizard()["intake"], intake)
+        self.assertNotIn("intake", finish(wizard("--again")))
+        self.assertFalse(task.exists())
+        created = cli("new")
+        self.assertIn("Основной чат — " + test_releases.ANALYST, created)
+        self.assertNotIn("jebiga_project_manager", created)
+        self.assertNotIn("intake", wizard())
+        self.assertIn("Основной чат — " + test_releases.ANALYST, cli("context", task.name))
+        self.assertNotIn("intake", finish(wizard("--again")))
+        state = start()
+        self.assertTrue(state["access"]["chat_only"])
+        self.assertEqual(state["access"]["methods"], intake["methods"])
+        for cmd in [("staff", task.name, "status"), ("qualify", task.name, "prepare", "DISCOVERY")]:
+            self.assertIn("согласуйте", cli(*cmd, fail=True))
+        self.assertFalse(json.loads(case.run_cli(tool, "start", "--external", "--offline"))["can_interview"])
+        case.run_cli(tool, "staffing", fail=True)
+        drop = dict(op="exclude_method", technique="five_whys", reason="Событие ещё не происходило", depends=["goal"])
+        record(drop, fail=True)
+        opening = question("goal", areas=list(state["missing"]))
+        record(opening, ask("goal"))
+        record(answer("goal", "Открываем новый пункт"), domain("goal"), drop)
+        record(dict(drop, technique="fact_checking"), fail=True)
+        self.assertEqual(len(start()["access"]["methods"]), 13)
+        self.assertNotIn("five_whys", json.loads(case.run_cli(tool, "techniques")))
+        self.assertEqual(json.loads(case.run_cli(tool, "techniques", "--signal", "cause")), {})
+        self.assertNotIn("Экспертиза five_whys", cli("context", task.name))
+        self.assertIn("five_whys", start()["inactive_methods"])
+        record(question("delay", "goal"), ask("delay", "goal"))
+        record(dict(answer("delay", "В другом пункте были очереди"), signals=["cause"]),
+               domain("delay", key="D2", sufficient=False), wrap("more"))
+        self.assertEqual(len(start()["access"]["methods"]), 14)
+        self.assertIn("Экспертиза five_whys", cli("context", task.name))
+        state = record(feedback("more", "Нет", False))
+        self.assertTrue(state["ready_for_draft"])
+        self.assertEqual(state["domains"]["D2"]["status"], "pending_review")
+        record(draft=draft())
+        self.assertIn("Требует проверки", (task / "problem-v1.md").read_text())
+        for path in ("qualifications.json", "staffing.json", "runs"):
+            self.assertFalse((task / path).exists())
+        self.assertFalse((root / "employees.json").exists())
+        record(draft_version=1, approval="Согласовано")
+        self.assertIn("Основной чат — jebiga_project_manager", cli("context", task.name))
+        cli("staff", task.name, "status")
+
     def test_manager_receives_only_current_approved_report(self):
         case = test_releases.TestReleases()
         self.addCleanup(case.doCleanups)

@@ -4,6 +4,7 @@ import json
 import tomllib
 from io import BytesIO
 from pathlib import Path
+from types import SimpleNamespace
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import teams
@@ -22,6 +23,7 @@ FIELDS = {
     "optional_methods",
     "optional_needs",
     "with_service",
+    "onboarding",
     "method_routes",
     "tools",
     "qualification_required",
@@ -93,6 +95,17 @@ def describe(read, name):
         teams.field(data, key)
     if "card" in data:
         teams.field(data, "card")
+    if "onboarding" in data:
+        start = data["onboarding"]
+        if (not isinstance(start, dict) or set(start) != {"entry", "service", "guide", "ru", "en"}
+                or "owner" not in data.get("handoff", {})):
+            raise ValueError("Проверьте параметры onboarding и handoff.owner.")
+        for key in ("entry", "service"):
+            teams.field(start, key, teams.ROLE)
+        for key in ("ru", "en"):
+            teams.field(start, key)
+        if teams.relative(teams.field(start, "guide")) not in data.get("methods", []):
+            raise ValueError("Добавьте инструкцию onboarding.guide в methods.")
     for field, pattern in (("needs", teams.NAME), ("with_service", teams.NAME),
                            ("optional_needs", teams.NAME), ("requires", teams.ROLE)):
         teams.strings(data, field, pattern)
@@ -210,6 +223,35 @@ def manifest(fields):
     return "\n".join(rows) + "\n"
 
 
+def initial(api, repo, rev, roles):
+    """Собрать сценарий первого разговора без регистрации команды и подбора исполнителей."""
+    keys, read = source(api, repo, rev, None)
+    candidates = []
+    for path in keys:
+        if not path.endswith("/component.toml"):
+            continue
+        raw = read(path)
+        if "[onboarding]" in raw:
+            part = describe(read, path.split("/")[0])
+            if "onboarding" in part and part["handoff"]["owner"] in roles:
+                candidates.append(part)
+    if not candidates:
+        return None
+    if len(candidates) != 1:
+        raise ValueError("В каталоге несколько сценариев первого разговора. Проверьте настройки компонентов.")
+    part, = candidates
+    start = part["onboarding"]
+    owner = part["handoff"]["owner"]
+    supported = all(name + "/component.toml" in keys for name in part.get("with_service", ()))
+    service = start["service"] if supported and start["service"] in roles else None
+    entry = start["entry"] if start["entry"] in roles else owner
+    args = SimpleNamespace(name=part["name"], entry=entry, service=service, part=[part["name"]],
+                           goal=part["description"], member=[], pick=[], publication=[], expertise=[],
+                           method=[], version="1.0.0", onboarding=start)
+    team, _ = build(args, read)
+    return team
+
+
 def build(args, read, extensions=None):
     name = teams.field(vars(args), "name", teams.NAME)
     goal = teams.field(vars(args), "goal")
@@ -310,6 +352,8 @@ def build(args, read, extensions=None):
         config["expertise"] = expertise
     if args.service is not None:
         config["staffing"] = {"service": args.service, "employee_required": True}
+    if getattr(args, "onboarding", None):
+        rules["handoff"].update(guide=args.onboarding["guide"], chat_only=True)
     config.update(rules)
     for key in args.publication:
         if not teams.NAME.fullmatch(key):
