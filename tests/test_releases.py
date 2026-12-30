@@ -38,10 +38,10 @@ class TestReleases(unittest.TestCase):
         self.cli = self.project / SKILL / "scripts/jebiga.py"
         self.first = self.project / ".jebiga/tasks/JEBIGA-001"
         self.build = ROOT / "tools/build_release.py"
-        self.run_cli(self.build, "--core", "--module", "management", "--roles", "0.33.0", "--components", "0.30.0",
+        self.run_cli(self.build, "--core", "--module", "management", "--roles", "0.33.0", "--components", "0.31.0",
                      "--agent", ANALYST, "--agent", "jebiga_project_manager", "--agent", "jebiga_staffing", "--output", self.out)
-        self.module = self.out / "jebiga-management-0.39.0.zip"
-        with ZipFile(self.out / "jebiga-components-0.30.0.zip") as pack:
+        self.module = self.out / "jebiga-management-0.40.0.zip"
+        with ZipFile(self.out / "jebiga-components-0.31.0.zip") as pack:
             pack.extractall(self.home)
         self.components = self.home / "components"
         self.package = self.out / "jebiga-roles-0.33.0.json"
@@ -249,7 +249,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             return self.run_cli(self.cli, *args, **kwargs)
 
         admit_principal(self, cli, task)
-        batch["admission"] = json.loads(self.run_cli(script, "start", "--offline"))["access"]["admission"]
+        batch["admission"] = json.loads(self.run_cli(script, "start", "--external", "--offline"))["access"]["admission"]
         saved = self.run_cli(script, "record", stdin=run_ref(cli, task, batch))
         self.run_cli(self.cli, "use", "--none")
         for folder in (local, self.project / ".jebiga/teams"):

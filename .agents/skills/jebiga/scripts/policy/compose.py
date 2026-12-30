@@ -21,6 +21,7 @@ FIELDS = {
     "methods",
     "optional_methods",
     "optional_needs",
+    "with_service",
     "method_routes",
     "tools",
     "qualification_required",
@@ -92,7 +93,8 @@ def describe(read, name):
         teams.field(data, key)
     if "card" in data:
         teams.field(data, "card")
-    for field, pattern in (("needs", teams.NAME), ("optional_needs", teams.NAME), ("requires", teams.ROLE)):
+    for field, pattern in (("needs", teams.NAME), ("with_service", teams.NAME),
+                           ("optional_needs", teams.NAME), ("requires", teams.ROLE)):
         teams.strings(data, field, pattern)
     for key in ("service_required", "qualification_required", *governance.FLAGS):
         if key in data and data[key] is not True:
@@ -181,7 +183,7 @@ def listing(keys, read, *, selected=(), state=None, tracks=None):
             part = describe(read, file.parent.name)
             parts[part["name"]] = {
                 k: part[k]
-                for k in ("description", "requires", "needs", "optional_needs", "method_routes", "service_required", "expertise", "audit")
+                for k in ("description", "requires", "needs", "with_service", "optional_needs", "method_routes", "service_required", "expertise", "audit")
                 if k in part
             }
             if part.get("optional_methods"):
@@ -249,6 +251,8 @@ def build(args, read, extensions=None):
             raise ValueError("Цикл компонентов — " + " → ".join((*chain, part)))
         data = describe(read, part)
         needs = list(data.get("needs", []))
+        if args.service:
+            needs.extend(data.get("with_service", []))
         if part in selections:
             needs.extend(data.get("optional_needs", []))
         for dep in needs:
@@ -270,7 +274,7 @@ def build(args, read, extensions=None):
                 rules[key] = data[key]
         if "standing" in data:
             role = teams.field(data["standing"], "role", teams.ROLE)
-            if role not in config["members"]:
+            if role != entry and role not in config["members"]:
                 config["members"] = [*config["members"], role]
         assignments = data.get("expertise", {})
         if not isinstance(assignments, dict) or any(not teams.ROLE.fullmatch(role) for role in assignments):

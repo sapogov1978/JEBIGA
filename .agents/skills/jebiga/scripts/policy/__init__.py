@@ -23,7 +23,7 @@ API = 1
 def connect(core):
     global api
     if core.version_key(core.CORE_VERSION) < (0, 27, 0):
-        raise ValueError("Для management 0.39.0 установите JEBIGA Core 0.27.0 или новее.")
+        raise ValueError("Для management 0.40.0 установите JEBIGA Core 0.27.0 или новее.")
     core.workspace.GUARDS["fact"] = facts.guard
     api = core
 
@@ -165,8 +165,8 @@ def validate_team(config, entry, members):
     if "standing" in config:
         rule = config["standing"]
         if (not isinstance(rule, dict) or set(rule) != {"role", "work", "employee", "profile", "catalog"}
-                or not config.get("qualification_required") or "staffing" not in config
-                or field(rule, "role", ROLE) not in members):
+                or not config.get("qualification_required")
+                or field(rule, "role", ROLE) not in {entry, *members}):
             raise ValueError("Проверьте постоянное назначение, состав и правила допуска команды.")
         for key in ("work", "employee"):
             field(rule, key, qualification.IDENT)
@@ -235,7 +235,7 @@ def context(repo, task, rev, team):
         state = registry(repo, task, rev, ledger)
         print("Допуски — " + json.dumps(state.status(), ensure_ascii=False))
     elif requires_work(task, team):
-        print("Команда требует проверки квалификации. Создайте профиль через qualify define.")
+        print("Для работы в чате следуйте сценарию команды. Перед выдачей отдельного задания проверьте профиль и допуск.")
     if state and team and "audit" in team.config:
         history = audit.reviews(state, team.config["audit"])
         if history:

@@ -347,6 +347,73 @@ class TestInterview(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT * FROM revisions").fetchall(), [row])
         self.assertEqual(interview.run(self.db)["pause"], state["pause"])
 
+    def test_current_chat_interviews_without_staff_models_or_grants(self):
+        case = test_releases.TestReleases()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.run_cli(test_releases.ROOT / "install.py", "--core", "--module", case.module, ".")
+        case.run_cli(case.cli, "install-roles", case.package)
+        built = json.loads(case.run_cli(case.cli, "compose", "simple", "--from", case.components,
+                                        "--goal", "Выяснить причину задержки", "--entry", test_releases.ANALYST,
+                                        "--part", "interview"))
+        self.assertEqual(built["participants"], [test_releases.ANALYST])
+        self.assertNotIn("fact_checking", built["parts"])
+        case.run_cli(case.cli, "new", "--team", "simple")
+        task = case.first
+        script = task / "team/tools/interview.py"
+
+        def start():
+            return json.loads(case.run_cli(script, "start", "--offline"))
+
+        def send(state, *, fail=False, **data):
+            batch = {"chat": dict(version=state["version"], method=state["method"], **data)}
+            command = "resume" if "resume" in data else "record"
+            reply = case.run_cli(script, command, stdin=json.dumps(batch), fail=fail)
+            if not fail:
+                return json.loads(reply)
+
+        state = start()
+        self.assertTrue(state["can_interview"])
+        self.assertEqual(state["access"]["delivery"], "chat")
+        self.assertEqual(state["access"]["role"], test_releases.ANALYST)
+        self.assertEqual(len(state["access"]["methods"]), 14)
+        self.assertNotIn("admission", state["access"])
+        self.assertNotIn("assignment", state)
+        self.assertNotIn("qualify", state["access"]["instructions"])
+        opening = question("goal", areas=list(state["missing"]))
+        send(state, changes=[opening, dict(op="ask", id="goal")], fail=True)
+        send(state, changes=[opening, ask("goal")], author={"role": "jebiga_project_manager"}, fail=True)
+        send(state, changes=[opening, ask("goal")], admission=1, fail=True)
+        send(state, changes=[opening, ask("goal")])
+        send(state, changes=[opening, ask("goal")], fail=True)
+        self.assertEqual(case.run_cli(script, "prompt").strip(), opening["question"])
+        state = start()
+        self.assertEqual(state["nodes"]["goal"]["author"], {"delivery": "chat", "role": test_releases.ANALYST})
+        self.assertNotIn("grant", state["nodes"]["goal"]["review_check"])
+        case.run_cli(script, "pause", stdin=json.dumps(dict(version=1, note="Прервать интервью")))
+        paused = start()
+        self.assertFalse(paused["can_interview"])
+        case.run_cli(script, "prompt", fail=True)
+        send(paused, changes=[answer("goal", "Ответ")], fail=True)
+        send(paused, resume="другая пауза", fail=True)
+        state = send(paused, resume=paused["pause"]["id"])
+        self.assertEqual(state["pending"], "goal")
+        state = send(state, changes=[answer("goal", "Без очереди"), domain("goal"), wrap("more")])
+        state = send(state, changes=[feedback("more", "Нет", False)])
+        self.assertEqual(state["rounds"], 2)
+        self.assertTrue(state["ready_for_draft"])
+        state = send(state, draft=draft())
+        self.assertTrue(state["ready_for_review"])
+        case.run_cli(script, "handoff", fail=True)
+        send(state, approval="Согласовано", draft_version=1, fail=True)
+        case.run_cli(script, "record", stdin=json.dumps(dict(version=state["version"], method=state["method"],
+                                                            approval="Согласовано", draft_version=1)))
+        self.assertIn("Выдача заказов", case.run_cli(script, "handoff"))
+        self.assertFalse(start()["can_interview"])
+        for path in (task / "staffing.json", task / "qualifications.json", task / "runs",
+                     task.parents[1] / "employees.json"):
+            self.assertFalse(path.exists(), path)
+
     def test_standing_assignment_never_substitutes_a_cheaper_or_manual_analyst(self):
         case = test_releases.TestReleases()
         self.addCleanup(case.doCleanups)
@@ -358,11 +425,14 @@ class TestInterview(unittest.TestCase):
             return case.run_cli(case.cli, *args, **kwargs)
 
         def start():
-            state = json.loads(case.run_cli(script, "start", "--offline"))
+            state = json.loads(case.run_cli(script, "start", "--external", "--offline"))
             self.assertFalse(state["can_interview"])
             self.assertEqual(state["version"], 0)
             return state
 
+        local = json.loads(case.run_cli(script, "start", "--offline"))
+        self.assertTrue(local["can_interview"])
+        self.assertEqual(local["access"]["delivery"], "chat")
         self.assertIn("interview_lead", start()["access"]["reason"])
         case.employee("other", test_releases.ANALYST)
         case.propose("recruitment", test_releases.ANALYST, "--employee", "other", fail=True)
@@ -394,7 +464,7 @@ class TestInterview(unittest.TestCase):
         case.setUp()
         case.staffed_project("pickup", "Сверить условия выдачи", test_releases.ANALYST, parts=("interview",))
         script = case.first / "team/tools/interview.py"
-        initial = json.loads(case.run_cli(script, "start", "--offline"))
+        initial = json.loads(case.run_cli(script, "start", "--external", "--offline"))
         base = dict(version=0, method=initial["method"])
         bypass = dict(base, changes=[question("goal"), answer("goal", "Выдача заказа")])
         for data in (bypass, dict(base, draft=draft()), dict(base, changes=[wrap("W")]), {"run": "0" * 32}):

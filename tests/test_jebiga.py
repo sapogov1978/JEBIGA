@@ -222,7 +222,7 @@ class TestJEBIGA(unittest.TestCase):
         script = (sys.executable, self.first / "team/tools/interview.py")
 
         def start():
-            return json.loads(self.call(*script, "start", "--offline"))
+            return json.loads(self.call(*script, "start", "--external", "--offline"))
 
         initial = start()
         self.assertFalse(initial["can_interview"])
@@ -281,7 +281,7 @@ class TestJEBIGA(unittest.TestCase):
         data = dict(method=state["method"], version=0, changes=[{"op": "profile", "name": "game"}])
         self.call(*cmd, "record", stdin=json.dumps(data), fail=True)
         admit_principal(self, self.jebiga, self.first)
-        data["admission"] = json.loads(self.call(*cmd, "start", "--offline"))["access"]["admission"]
+        data["admission"] = json.loads(self.call(*cmd, "start", "--external", "--offline"))["access"]["admission"]
         self.call(*cmd, "record", stdin=run_ref(self.jebiga, self.first, data))
         self.assertIn("control", json.loads(self.call(*cmd))["missing"])
         method = self.first / "team/methods/interview/requirements_interview.expertise"
@@ -289,7 +289,7 @@ class TestJEBIGA(unittest.TestCase):
         method.write_text(old.replace("Начните с интервью", "НОВАЯ МЕТОДИКА"))
         self.assertTrue(json.loads(self.call(*cmd))["method_changed"])
         self.jebiga("brief", "JEBIGA-001", analyst.stem, "--work", "DISCOVERY", fail=True)
-        self.assertFalse(json.loads(self.call(*cmd, "start", "--offline"))["can_interview"])
+        self.assertFalse(json.loads(self.call(*cmd, "start", "--external", "--offline"))["can_interview"])
         method.write_text(old)
         self.assertNotIn("method_changed", json.loads(self.call(*cmd)))
         guide = self.first / "team/methods/interview/interview.md"
@@ -313,7 +313,7 @@ class TestJEBIGA(unittest.TestCase):
         self.assertNotIn("custody", state["missing"])
         batch = dict(version=0, method=state["method"], changes=[dict(op="profile", name="museum")])
         admit_principal(self, self.jebiga, self.first)
-        batch["admission"] = json.loads(self.call(*cmd, "start", "--offline"))["access"]["admission"]
+        batch["admission"] = json.loads(self.call(*cmd, "start", "--external", "--offline"))["access"]["admission"]
         active = json.loads(self.call(*cmd, "record", stdin=run_ref(self.jebiga, self.first, batch)))
         self.assertIn("custody", active["missing"])
         self.assertEqual(active["guidance"], {"museum": profile["guidance"]})

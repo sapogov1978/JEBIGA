@@ -1,4 +1,4 @@
-"""Память интервью JEBIGA. Ведущий передаёт ссылку на результат аналитика."""
+"""Интервью в текущем чате или через отдельный запуск аналитика."""
 
 import argparse
 import hashlib
@@ -8,6 +8,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 from uuid import uuid4
 
@@ -202,7 +203,32 @@ def project_command(task, action, *args):
     return result.stdout
 
 
-def analyst(task, *source):
+def chat_analyst(task):
+    """Прочитать роль и методики из снимка задачи без кадровой проверки и вызова модели."""
+    role = techniques.ROLE
+    path = check_path(check_path(task / "roles") / (role + ".toml"))
+    profile = tomllib.loads(path.read_text(encoding="utf-8"))
+    if profile.get("name") != role:
+        raise ValueError("Проверьте профиль аналитика в задаче.")
+    instructions = required(profile, "instructions" if "instructions" in profile else "developer_instructions")
+    methods = {}
+    for name in ("requirements_interview", "fact_checking"):
+        file = check_path(references() / (name + ".expertise"))
+        item = tomllib.loads(file.read_text(encoding="utf-8"))
+        if item.get("name") != name:
+            raise ValueError("Проверьте методику " + name)
+        methods[name] = required(item["instructions"], role)
+    for name, item in techniques.catalog().items():
+        methods[name] = required(item["instructions"], role)
+    return dict(delivery="chat", role=role, instructions=instructions, methods=methods)
+
+
+def chat_author(task):
+    context = chat_analyst(task)
+    return dict(role=context["role"], delivery="chat")
+
+
+def external_analyst(task, *source):
     result = json.loads(project_command(task, "qualify", "delivery", "DISCOVERY", *source))
     if (result["role"] != techniques.ROLE or not result.get("standing") or result["delivery"] != "run"
             or "flagship" not in result.get("access", []) or not result.get("max_reasoning")):
@@ -218,25 +244,33 @@ def analyst(task, *source):
 
 
 def analyst_batch(task, reference, pause):
-    if not isinstance(reference, dict) or set(reference) != {"run"}:
-        raise ValueError("Нужен номер рабочего запуска постоянного аналитика с допуском DISCOVERY.")
-    value = reference["run"]
-    if not isinstance(value, str) or not re.fullmatch("[0-9a-f]{32}", value):
-        raise ValueError("Проверьте ссылку на результат аналитика.")
-    result = analyst(task, "--run", value)
-    batch = json.loads(result.pop("body"))
-    if (not isinstance(batch, dict) or type(batch.get("admission")) is not int
-            or batch["admission"] != result["admission"] or type(batch.get("version")) is not int):
-        raise ValueError("Проверьте номер допуска и версию графа в результате аналитика.")
-    fields = set(batch) - {"admission", "version", "method"}
+    if isinstance(reference, dict) and set(reference) == {"chat"}:
+        batch = reference["chat"]
+        author = chat_author(task)
+        expected = {"version", "method"}
+    elif isinstance(reference, dict) and set(reference) == {"run"}:
+        value = reference["run"]
+        if not isinstance(value, str) or not re.fullmatch("[0-9a-f]{32}", value):
+            raise ValueError("Проверьте ссылку на результат аналитика.")
+        result = external_analyst(task, "--run", value)
+        batch = json.loads(result.pop("body"))
+        if (not isinstance(batch, dict) or type(batch.get("admission")) is not int
+                or batch["admission"] != result["admission"]):
+            raise ValueError("Проверьте номер допуска внешнего запуска.")
+        author = {k: result[k] for k in ("agent", "role", "employee_version", "work", "revision", "admission",
+                                        "run", "model", "reasoning")}
+        expected = {"version", "method", "admission"}
+    else:
+        raise ValueError("Передайте пакет аналитика из чата или номер отдельного запуска.")
+    if not isinstance(batch, dict) or not expected <= batch.keys():
+        raise ValueError("Укажите версию графа и методики в пакете аналитика.")
+    fields = set(batch) - expected
     if pause:
         if fields != {"resume"} or batch["resume"] != pause["id"]:
             raise ValueError("Для продолжения аналитик должен сверить граф и указать текущую паузу.")
     elif fields not in ({"changes"}, {"draft"}):
         raise ValueError("Аналитик передаёт изменения графа или черновик отдельным пакетом.")
-    batch["author"] = {k: result[k] for k in ("agent", "role", "employee_version", "work", "revision", "admission",
-                                             "run", "model", "reasoning")}
-    return batch
+    return dict(batch, author=author)
 
 
 def known_answer(task, change):
@@ -355,7 +389,7 @@ def assess_domain(graph, key, change, task):
                   report=dict(grant, entry=report["entry"], finding=report["finding"]), questions=questions)
 
 
-def amend(graph, change, rules, task):
+def amend(graph, change, rules, task, *, chat=False):
     op = required(change, "op")
     nodes = graph["nodes"]
     if op == "profile":
@@ -425,8 +459,9 @@ def amend(graph, change, rules, task):
         if task is not None:
             if "step" not in check or check.get("work") != "DISCOVERY":
                 raise ValueError("Подтвердите шаг методики для задания DISCOVERY.")
-            check["grant"] = json.loads(project_command(task, "method", "grant", check["technique"],
-                                                        required(check, "work")))
+            if not chat:
+                check["grant"] = json.loads(project_command(task, "method", "grant", check["technique"],
+                                                            required(check, "work")))
         start_question(graph, key, change)
     elif op == "withdraw":
         if graph["pending"] != key:
@@ -532,12 +567,13 @@ def apply(graph, batch, rules, *, localized=False, task=None):
             elif graph["pending"] != key and (required(change, "source") == "customer"
                                               or graph["nodes"].get(key, {}).get("owner") == "customer"):
                 raise ValueError("Сначала зарегистрируйте вопрос через ask. Для исходных сведений используйте known.")
-        amend(graph, change, rules, task)
+        chat = batch.get("author", {}).get("delivery") == "chat"
+        amend(graph, change, rules, task, chat=chat)
         asked = op in ("ask", "wrap")
         if task is not None and asked:
             node = graph["nodes"][graph["pending"]]
             author = batch["author"]
-            if op == "ask" and node["review_check"]["grant"] != dict(
+            if op == "ask" and not chat and node["review_check"]["grant"] != dict(
                     agent=author["agent"], grant=author["admission"], work=author["work"]):
                 raise ValueError("Методику подтвердил другой исполнитель или изменился допуск.")
             node["author"] = author
@@ -609,6 +645,9 @@ def reports(graph, task):
     for node in graph["nodes"].values():
         check = node.get("review_check", {})
         if task is None or node["status"] != "closed" or "step" not in check:
+            continue
+        if node.get("author", {}).get("delivery") == "chat":
+            # В чате шаг и основание выбора уже проверены при ask. Отчёта внешнего исполнителя нет.
             continue
         name = check["technique"]
         if name not in results:
@@ -809,9 +848,13 @@ def prompt(task, state):
         raise ValueError("Нет активного вопроса для отправки.")
     node = state["nodes"][state["pending"]]
     author = node.get("author", {})
+    if author.get("delivery") == "chat":
+        if author != chat_author(task):
+            raise ValueError("Проверьте роль автора вопроса.")
+        return node["question"]
     if not re.fullmatch("[0-9a-f]{32}", author.get("run", "")):
         raise ValueError("Для отправки вопроса нужен рабочий запуск аналитика.")
-    live = analyst(task, "--run", author["run"])
+    live = external_analyst(task, "--run", author["run"])
     if any(author.get(k) != live[k] for k in ("agent", "admission", "employee_version", "revision", "model", "reasoning")):
         raise ValueError("Верните вопрос назначенному аналитику для повторной проверки.")
     return node["question"]
@@ -824,8 +867,11 @@ def main():
                                             "staffing", "techniques", "start", "pause", "resume", "prompt"],
                         nargs="?", default="show")
     parser.add_argument("--signal", help="Вид неопределённости для techniques")
+    parser.add_argument("--external", action="store_true", help="Проверить отдельный запуск через адаптер")
     parser.add_argument("--offline", action="store_true", help="Для start пропустить загрузку страниц")
     args = parser.parse_args()
+    if args.external and args.command != "start":
+        raise ValueError("Параметр --external применим только для start.")
     if args.offline and args.command != "start":
         raise ValueError("Параметр --offline применим только к start.")
     if args.command == "techniques":
@@ -867,13 +913,16 @@ def main():
         state = run(db, batch, args.command == "history", localized=localized, task=task, action=args.command)
         if args.command == "start":
             try:
-                if "pause" not in state and not state["approved"] and not state.get("method_changed"):
-                    state["assignment"] = json.loads(project_command(task, "qualify", "prepare", "DISCOVERY"))
-                state["access"] = dict(status="admitted", **analyst(task))
+                if args.external:
+                    if "pause" not in state and not state["approved"] and not state.get("method_changed"):
+                        state["assignment"] = json.loads(project_command(task, "qualify", "prepare", "DISCOVERY"))
+                    state["access"] = dict(status="admitted", **external_analyst(task))
+                else:
+                    state["access"] = dict(status="ready", **chat_analyst(task))
             except (ValueError, OSError) as error:
-                state["access"] = dict(status="blocked", work="DISCOVERY", reason=str(error))
-            state["can_interview"] = (state["access"]["status"] == "admitted" and "pause" not in state
-                                          and not state["approved"] and not state.get("method_changed"))
+                state["access"] = dict(status="blocked", reason=str(error))
+            state["can_interview"] = (state["access"]["status"] in ("ready", "admitted") and "pause" not in state
+                                      and not state["approved"] and not state.get("method_changed"))
             sources = method_sources.refresh(task, offline=args.offline or not state["can_interview"])
             state["source_review"] = {key: row["status"] for key, row in sources["sources"].items()
                                       if row["status"] != "current"}
